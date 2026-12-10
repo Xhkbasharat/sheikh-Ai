@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "rec_92e9df09a1",
+      "kind": "decision",
+      "title": "Primary AI Provider",
+      "content": "Google Gemini only.",
+      "tags": [
+        "decision"
+      ],
+      "pinned": true,
+      "createdAt": "2026-11-22T03:30:59.178Z",
+      "updatedAt": "2026-11-22T03:30:59.178Z",
+      "supersedesId": null
+    }
+  ]
+}

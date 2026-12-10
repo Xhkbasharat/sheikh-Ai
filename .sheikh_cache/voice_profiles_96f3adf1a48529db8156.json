@@ -1,0 +1,44 @@
+[
+  {
+    "id": "vprof_92efc560",
+    "name": "Commander Urdu",
+    "role": "owner",
+    "preferredVoice": "Kore",
+    "preferredLanguage": "ur",
+    "speechRate": 0.95,
+    "calibrationPhrase": "Authenticate Commander Urdu voice command.",
+    "baselinePitchHz": 142.5,
+    "baselineRms": 0.042,
+    "calibratedAt": "2026-11-22T03:30:59.276Z",
+    "active": true,
+    "updatedAt": "2026-11-22T03:30:59.276Z"
+  },
+  {
+    "id": "vprof_owner_primary",
+    "name": "Owner Executive (Primary)",
+    "role": "owner",
+    "preferredVoice": "Charon",
+    "preferredLanguage": "en",
+    "speechRate": 1,
+    "calibrationPhrase": "SHEIKH AI, authenticate primary executive bridge.",
+    "baselinePitchHz": null,
+    "baselineRms": null,
+    "calibratedAt": null,
+    "active": false,
+    "updatedAt": "2026-11-22T03:30:59.268Z"
+  },
+  {
+    "id": "vprof_tactical_brief",
+    "name": "Tactical Brief Mode",
+    "role": "owner",
+    "preferredVoice": "Fenrir",
+    "preferredLanguage": "en",
+    "speechRate": 1.15,
+    "calibrationPhrase": "Switch to tactical mission telemetry.",
+    "baselinePitchHz": null,
+    "baselineRms": null,
+    "calibratedAt": null,
+    "active": false,
+    "updatedAt": "2026-11-22T03:30:59.268Z"
+  }
+]

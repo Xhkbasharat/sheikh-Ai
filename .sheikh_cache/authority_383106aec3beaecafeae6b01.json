@@ -1,0 +1,140 @@
+{
+  "ownerEmail": null,
+  "passcodeRecord": null,
+  "tokenEpoch": 1,
+  "isLocked": false,
+  "emergencyStopped": false,
+  "lastRestartAt": null,
+  "currentVersion": "4.2.0",
+  "availableVersion": "4.2.0",
+  "updatePolicy": "manual_approval",
+  "permissions": {
+    "aiBehavior": true,
+    "voiceControl": true,
+    "cameraAccess": true,
+    "microphoneAccess": true,
+    "phoneCompanion": true,
+    "memoryWrite": true,
+    "automations": true,
+    "notifications": true,
+    "voiceNotifications": true,
+    "phoneCallingEnabled": false,
+    "selfImprovementAnalysis": true,
+    "softwareUpdatesEnabled": true
+  },
+  "auditLedger": [
+    {
+      "id": "aud_8d9b18643a",
+      "timestamp": "2026-11-27T15:16:24.186Z",
+      "kind": "command",
+      "title": "Return to global view",
+      "detail": "Living Earth — Global View",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_71400a7979",
+      "timestamp": "2026-11-27T15:16:19.475Z",
+      "kind": "command",
+      "title": "Compare India and Japan",
+      "detail": "Living Earth — analytics",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_8d54931058",
+      "timestamp": "2026-11-27T15:16:18.701Z",
+      "kind": "command",
+      "title": "Show global news",
+      "detail": "Living Earth — news",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_0f175171b1",
+      "timestamp": "2026-11-27T15:16:13.898Z",
+      "kind": "command",
+      "title": "Explore the world's time zones",
+      "detail": "Living Earth — timespace",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_e549a47a44",
+      "timestamp": "2026-11-27T15:16:10.115Z",
+      "kind": "command",
+      "title": "Show available satellite tracking",
+      "detail": "Living Earth — satellites",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_0f54d8d629",
+      "timestamp": "2026-11-27T15:16:07.783Z",
+      "kind": "command",
+      "title": "Display earthquakes",
+      "detail": "Living Earth — earthquakes",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_5c1b430c2d",
+      "timestamp": "2026-11-27T15:16:06.408Z",
+      "kind": "command",
+      "title": "Show global weather",
+      "detail": "Living Earth — weather",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_2c02804587",
+      "timestamp": "2026-11-27T15:16:05.260Z",
+      "kind": "command",
+      "title": "Zoom into Srinagar",
+      "detail": "Living Earth — srinagar",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_5495593710",
+      "timestamp": "2026-11-27T15:15:56.521Z",
+      "kind": "command",
+      "title": "Show me Kashmir",
+      "detail": "Living Earth — kashmir",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_init_1795792554466",
+      "timestamp": "2026-11-27T15:15:54.466Z",
+      "kind": "system",
+      "title": "Master Authority Enclave Initialized",
+      "detail": "Owner sovereignty, permission boundaries, and update rollback guardrails active.",
+      "target": "master_authority",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    }
+  ],
+  "updateProposals": [],
+  "updateHistory": [],
+  "suggestions": []
+}

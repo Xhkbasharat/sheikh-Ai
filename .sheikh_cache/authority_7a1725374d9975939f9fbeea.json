@@ -1,0 +1,236 @@
+{
+  "ownerEmail": null,
+  "passcodeRecord": null,
+  "tokenEpoch": 1,
+  "isLocked": false,
+  "emergencyStopped": false,
+  "lastRestartAt": null,
+  "currentVersion": "4.2.0",
+  "availableVersion": "4.2.1",
+  "updatePolicy": "manual_approval",
+  "permissions": {
+    "aiBehavior": true,
+    "voiceControl": true,
+    "cameraAccess": true,
+    "microphoneAccess": true,
+    "phoneCompanion": true,
+    "memoryWrite": true,
+    "automations": true,
+    "notifications": true,
+    "voiceNotifications": true,
+    "phoneCallingEnabled": false,
+    "selfImprovementAnalysis": true,
+    "softwareUpdatesEnabled": true
+  },
+  "auditLedger": [
+    {
+      "id": "aud_7fad983b9f",
+      "timestamp": "2026-11-22T03:30:32.594Z",
+      "kind": "update",
+      "title": "Staged Self-Dev Module: src/extensions/custom_extension.tsx",
+      "detail": "Syntax & security checks passed; awaiting owner approval.",
+      "target": "src/extensions/custom_extension.tsx",
+      "outcome": "pending",
+      "sourceType": "direct_owner_command",
+      "reversible": true,
+      "relatedId": "upd_708be5baba"
+    },
+    {
+      "id": "aud_6a70e6803f",
+      "timestamp": "2026-11-22T03:30:32.579Z",
+      "kind": "update",
+      "title": "Staged Self-Dev Module: src/extensions/custom_extension.tsx",
+      "detail": "Blocked by sandbox security/syntax check.",
+      "target": "src/extensions/custom_extension.tsx",
+      "outcome": "blocked",
+      "sourceType": "direct_owner_command",
+      "reversible": true,
+      "relatedId": "upd_1cd70bef7d"
+    },
+    {
+      "id": "aud_02166eec5a",
+      "timestamp": "2026-11-22T03:30:32.569Z",
+      "kind": "permission",
+      "title": "Owner Permissions Updated",
+      "detail": "memoryWrite: false -> true",
+      "target": "permissions_matrix",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true
+    },
+    {
+      "id": "aud_bfe67e0f71",
+      "timestamp": "2026-11-22T03:30:32.559Z",
+      "kind": "permission",
+      "title": "Owner Permissions Updated",
+      "detail": "memoryWrite: true -> false",
+      "target": "permissions_matrix",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true
+    },
+    {
+      "id": "aud_dd549b2bbb",
+      "timestamp": "2026-11-22T03:30:32.550Z",
+      "kind": "change",
+      "title": "Recall Stored: Primary AI Provider",
+      "detail": "Kind: decision",
+      "target": "perfect_recall",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true,
+      "relatedId": "rec_4e537ddac5"
+    },
+    {
+      "id": "aud_init_1795318232514",
+      "timestamp": "2026-11-22T03:30:32.514Z",
+      "kind": "system",
+      "title": "Master Authority Enclave Initialized",
+      "detail": "Owner sovereignty, permission boundaries, and update rollback guardrails active.",
+      "target": "master_authority",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    }
+  ],
+  "updateProposals": [
+    {
+      "id": "upd_708be5baba",
+      "createdAt": "2026-11-22T03:30:32.593Z",
+      "updatedAt": "2026-11-22T03:30:32.593Z",
+      "title": "Self-Dev Module: CustomExtension",
+      "requestText": "safe widget",
+      "targetArea": "self_dev_studio",
+      "riskTier": "medium",
+      "category": "workspace_extension",
+      "status": "pending_approval",
+      "inspectedFiles": [
+        {
+          "path": "src/views/UniversalCommandHub.tsx",
+          "lines": 1839,
+          "excerpt": "export const UniversalCommandHub: React.FC<UniversalCommandHubProps> = ({"
+        },
+        {
+          "path": "src/components/HeaderHUD.tsx",
+          "lines": 298,
+          "excerpt": "export type RealConnectionBadgeState = 'ONLINE' | 'OFFLINE' | 'CONNECTING' | 'ERROR';\nexport function mapSubsystemToBadge(\nexport function badgeStyleClass(state: RealConnectionBadgeState): string {\nexport const HeaderHUD: React.FC<HeaderHUDProps> = ({"
+        },
+        {
+          "path": "src/config/themes.ts",
+          "lines": 617,
+          "excerpt": "export interface ThemePresetDefinition {\nexport const THEME_PRESETS: ThemePresetDefinition[] = [\nexport interface WallpaperPreset {\nexport const WALLPAPER_PRESETS: WallpaperPreset[] = [\nexport const DEFAULT_APPEARANCE_SETTINGS: AppearanceSettings = {\nexport interface AIExpressionMoodMeta {\nexport const AI_EXPRESSION_MOODS: AIExpressionMoodMeta[] = [\nexport function getThemePresetMeta(id?: ThemePresetId | string): ThemePresetDefinition {"
+        }
+      ],
+      "explanation": "Staged isolated TypeScript/TSX extension at src/extensions/custom_extension.tsx. Verified with esbuild TSX compiler and static security rules prior to deployment.",
+      "diffPreview": "--- /dev/null\n+++ b/src/extensions/custom_extension.tsx\n@@ Self-Dev Extension (3 lines) @@\n+ import React from \"react\";\n+ export const E2ECleanWidget: React.FC = () => <div>OK</div>;\n+ ",
+      "verificationPlan": [
+        "Run esbuild TypeScript/TSX syntax & JSX compilation check",
+        "Verify static security scanner (no eval/Function/shell/secrets/raw HTML)",
+        "Capture atomic file checkpoint prior to writing src/extensions/custom_extension.tsx"
+      ],
+      "verificationResult": {
+        "passed": true,
+        "checkedAt": "2026-11-22T03:30:32.593Z",
+        "checks": [
+          {
+            "name": "No eval/Function execution",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "No shell/process spawning",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "No direct secret access",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "No raw DOM HTML injection",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "TypeScript/TSX Syntax Compilation",
+            "passed": true,
+            "detail": "Compiled cleanly in isolated esbuild TSX sandbox."
+          }
+        ]
+      },
+      "sandboxedTsxCode": "import React from \"react\";\nexport const E2ECleanWidget: React.FC = () => <div>OK</div>;\n",
+      "targetFilePath": "src/extensions/custom_extension.tsx"
+    },
+    {
+      "id": "upd_1cd70bef7d",
+      "createdAt": "2026-11-22T03:30:32.579Z",
+      "updatedAt": "2026-11-22T03:30:32.579Z",
+      "title": "Self-Dev Module: CustomExtension",
+      "requestText": "unsafe test",
+      "targetArea": "self_dev_studio",
+      "riskTier": "medium",
+      "category": "workspace_extension",
+      "status": "failed",
+      "inspectedFiles": [
+        {
+          "path": "src/views/UniversalCommandHub.tsx",
+          "lines": 1839,
+          "excerpt": "export const UniversalCommandHub: React.FC<UniversalCommandHubProps> = ({"
+        },
+        {
+          "path": "src/components/HeaderHUD.tsx",
+          "lines": 298,
+          "excerpt": "export type RealConnectionBadgeState = 'ONLINE' | 'OFFLINE' | 'CONNECTING' | 'ERROR';\nexport function mapSubsystemToBadge(\nexport function badgeStyleClass(state: RealConnectionBadgeState): string {\nexport const HeaderHUD: React.FC<HeaderHUDProps> = ({"
+        },
+        {
+          "path": "src/config/themes.ts",
+          "lines": 617,
+          "excerpt": "export interface ThemePresetDefinition {\nexport const THEME_PRESETS: ThemePresetDefinition[] = [\nexport interface WallpaperPreset {\nexport const WALLPAPER_PRESETS: WallpaperPreset[] = [\nexport const DEFAULT_APPEARANCE_SETTINGS: AppearanceSettings = {\nexport interface AIExpressionMoodMeta {\nexport const AI_EXPRESSION_MOODS: AIExpressionMoodMeta[] = [\nexport function getThemePresetMeta(id?: ThemePresetId | string): ThemePresetDefinition {"
+        }
+      ],
+      "explanation": "Staged isolated TypeScript/TSX extension at src/extensions/custom_extension.tsx. Verified with esbuild TSX compiler and static security rules prior to deployment.",
+      "diffPreview": "--- /dev/null\n+++ b/src/extensions/custom_extension.tsx\n@@ Self-Dev Extension (1 lines) @@\n+ export const Bad = () => { return eval(\"1+1\"); };",
+      "verificationPlan": [
+        "Run esbuild TypeScript/TSX syntax & JSX compilation check",
+        "Verify static security scanner (no eval/Function/shell/secrets/raw HTML)",
+        "Capture atomic file checkpoint prior to writing src/extensions/custom_extension.tsx"
+      ],
+      "verificationResult": {
+        "passed": false,
+        "checkedAt": "2026-11-22T03:30:32.579Z",
+        "checks": [
+          {
+            "name": "No eval/Function execution",
+            "passed": false,
+            "detail": "Blocked dangerous pattern: No eval/Function execution"
+          },
+          {
+            "name": "No shell/process spawning",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "No direct secret access",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "No raw DOM HTML injection",
+            "passed": true,
+            "detail": "Clean"
+          },
+          {
+            "name": "TypeScript/TSX Syntax Compilation",
+            "passed": true,
+            "detail": "Compiled cleanly in isolated esbuild TSX sandbox."
+          }
+        ]
+      },
+      "sandboxedTsxCode": "export const Bad = () => { return eval(\"1+1\"); };",
+      "targetFilePath": "src/extensions/custom_extension.tsx"
+    }
+  ],
+  "updateHistory": [],
+  "suggestions": []
+}

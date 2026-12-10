@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_chat"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_send"
+        android:shortcutShortLabel="@string/shortcut_chat_short"
+        android:shortcutLongLabel="@string/shortcut_chat_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="sheikhai://chat"
+            android:targetPackage="com.sheikhai.os"
+            android:targetClass="com.sheikhai.os.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_voice"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_btn_speak_now"
+        android:shortcutShortLabel="@string/shortcut_voice_short"
+        android:shortcutLongLabel="@string/shortcut_voice_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="sheikhai://voice"
+            android:targetPackage="com.sheikhai.os"
+            android:targetClass="com.sheikhai.os.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_tasks"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:shortcutShortLabel="@string/shortcut_tasks_short"
+        android:shortcutLongLabel="@string/shortcut_tasks_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="sheikhai://tasks"
+            android:targetPackage="com.sheikhai.os"
+            android:targetClass="com.sheikhai.os.MainActivity" />
+    </shortcut>
+</shortcuts>

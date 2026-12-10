@@ -1,0 +1,7 @@
+{
+  "name": "SHEIKH AI",
+  "description": "Beyond Assistance. Into Intelligence. An advanced personal AI assistant and executive command center inspired by JARVIS.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

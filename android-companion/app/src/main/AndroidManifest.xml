@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.sheikhai.companion">
+
+    <!-- Network connectivity & authenticated HTTPS/WSS sync -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Foreground service for explicit user-enabled live companion sync -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Strictly opt-in runtime permissions only requested when toggled on by user -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!--
+      PRIVACY & PERMISSION POLICY:
+      - NotificationListenerService MUST be explicitly enabled by the user in Android Settings > Notification Access.
+      - Camera, Microphone, and Clipboard permissions default OFF and require explicit runtime opt-in.
+      - Users individually toggle Battery, Connectivity, Calls, Messages, Camera, Microphone, Clipboard, Files, and Safe Actions inside the app.
+    -->
+
+    <application
+        android:allowBackup="false"
+        android:label="SHEIKH AI Companion"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.Material3.Dark.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sheikhai" android:host="pair" />
+            </intent-filter>
+        </activity>
+
+        <!-- Explicit foreground sync service for authenticated battery, connectivity & safe action polling -->
+        <service
+            android:name=".CompanionSyncService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Official Android NotificationListenerService (requires explicit user grant in System Settings) -->
+        <service
+            android:name=".SheikhNotificationListenerService"
+            android:label="SHEIKH AI Notification Bridge"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

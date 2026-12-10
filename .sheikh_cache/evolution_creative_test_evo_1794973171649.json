@@ -1,0 +1,385 @@
+{
+  "blueprints3D": [
+    {
+      "id": "bp3d_aaedc60e",
+      "title": "Holographic titanium command beacon",
+      "description": "Parametric black-titanium & electric-blue 3D composite assembly for \"Holographic titanium command beacon\".",
+      "style": "Black Titanium & Electric Blue Futuristic",
+      "parts": [
+        {
+          "id": "p1",
+          "name": "Titanium Base Plinth",
+          "geometry": "cylinder",
+          "position": [
+            0,
+            0.12,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.5,
+            0.24,
+            1.5
+          ],
+          "color": "#111827",
+          "metalness": 0.85,
+          "roughness": 0.28
+        },
+        {
+          "id": "p2",
+          "name": "Illuminated Collar Ring",
+          "geometry": "torus",
+          "position": [
+            0,
+            0.28,
+            0
+          ],
+          "rotation": [
+            1.5707963267948966,
+            0,
+            0
+          ],
+          "scale": [
+            1.18,
+            1.18,
+            0.16
+          ],
+          "color": "#00D4FF",
+          "metalness": 0.4,
+          "roughness": 0.2,
+          "emissive": "#00D4FF",
+          "emissiveIntensity": 1.2
+        },
+        {
+          "id": "p3",
+          "name": "Central Core Column",
+          "geometry": "cylinder",
+          "position": [
+            0,
+            0.85,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.55,
+            1.1,
+            0.55
+          ],
+          "color": "#1E293B",
+          "metalness": 0.9,
+          "roughness": 0.22
+        },
+        {
+          "id": "p4",
+          "name": "Quantum Core Crystal",
+          "geometry": "octahedron",
+          "position": [
+            0,
+            1.65,
+            0
+          ],
+          "rotation": [
+            0.3,
+            0.4,
+            0
+          ],
+          "scale": [
+            0.52,
+            0.72,
+            0.52
+          ],
+          "color": "#38BDF8",
+          "metalness": 0.3,
+          "roughness": 0.12,
+          "emissive": "#00B4FF",
+          "emissiveIntensity": 1.4
+        },
+        {
+          "id": "p5",
+          "name": "Orbital Telemetry Ring",
+          "geometry": "torus",
+          "position": [
+            0,
+            1.65,
+            0
+          ],
+          "rotation": [
+            1.1,
+            0.4,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.95,
+            0.08
+          ],
+          "color": "#CBD5E1",
+          "metalness": 0.92,
+          "roughness": 0.18
+        },
+        {
+          "id": "p6",
+          "name": "Royal Gold Crown Finial",
+          "geometry": "cone",
+          "position": [
+            0,
+            2.35,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.24,
+            0.36,
+            0.24
+          ],
+          "color": "#EAB308",
+          "metalness": 0.95,
+          "roughness": 0.18,
+          "emissive": "#CA8A04",
+          "emissiveIntensity": 0.45
+        }
+      ],
+      "modelUsed": "parametric-3d-builder",
+      "createdAt": "2026-11-18T03:39:32.120Z"
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid_d24fa4bd",
+      "title": "Sheikh AI launch teaser",
+      "concept": "Sheikh AI launch teaser",
+      "aspectRatio": "16:9",
+      "totalDurationSec": 12,
+      "scenes": [
+        {
+          "sceneNumber": 1,
+          "durationSec": 4,
+          "title": "Opening Signature Reveal",
+          "visualDirection": "Black titanium grid illuminates with electric-blue horizon flare.",
+          "narration": "Introducing Sheikh AI launch teaser — engineered with precision intelligence.",
+          "cameraMovement": "Slow dolly forward",
+          "accentHex": "#00D4FF",
+          "caption": "SHEIKH AI LAUNCH TEASER"
+        },
+        {
+          "sceneNumber": 2,
+          "durationSec": 4,
+          "title": "Core Architecture & Momentum",
+          "visualDirection": "Holographic data streams converge into clean kinetic metrics.",
+          "narration": "Every signal, workflow, and decision synchronized in real time.",
+          "cameraMovement": "Orbital sweep right",
+          "accentHex": "#38BDF8",
+          "caption": "REAL-TIME MULTIMODAL EXECUTION"
+        },
+        {
+          "sceneNumber": 3,
+          "durationSec": 4,
+          "title": "Executive Outcome",
+          "visualDirection": "Gold crown emblem and crisp callout lock in center frame.",
+          "narration": "Beyond assistance. Into intelligence.",
+          "cameraMovement": "Static lock with subtle pulse",
+          "accentHex": "#EAB308",
+          "caption": "BEYOND ASSISTANCE. INTO INTELLIGENCE."
+        }
+      ],
+      "providerStatus": {
+        "canvasWebmRenderer": "ready",
+        "veoVideoEngine": "requires_paid_api_key",
+        "detail": "Real 60fps Canvas+MediaRecorder WebM video rendering works directly in-browser with zero external cost. Cloud neural Veo video generation (gemini-omni-1.2-flash) requires connecting a paid Google Cloud API key."
+      },
+      "modelUsed": "storyboard-director-fallback",
+      "createdAt": "2026-11-18T03:39:32.120Z"
+    }
+  ],
+  "apps": [
+    {
+      "id": "app_7d669054",
+      "title": "Minimal luxury portfolio landing page",
+      "prompt": "Minimal luxury portfolio landing page",
+      "stack": "html_tailwind_js",
+      "htmlPreview": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n<title>Minimal luxury portfolio landing page</title>\n<style>\n  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#070B14; color:#E2E8F0; min-height:100vh; display:flex; flex-direction:column; }\n  header { padding:20px 32px; border-bottom:1px solid #1E293B; display:flex; justify-content:space-between; align-items:center; }\n  .brand { font-weight:700; letter-spacing:0.08em; color:#38BDF8; }\n  main { max-width:920px; width:100%; margin:40px auto; padding:0 24px; flex:1; }\n  .card { background:#0F172A; border:1px solid #1E293B; border-radius:14px; padding:24px; margin-bottom:20px; }\n  button { background:#00D4FF; color:#020617; border:none; padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer; }\n  input { background:#020617; border:1px solid #334155; color:#F8FAFC; padding:10px 14px; border-radius:8px; width:65%; }\n  ul { list-style:none; padding:0; margin:16px 0 0; }\n  li { padding:10px 12px; border-bottom:1px solid #1E293B; display:flex; justify-content:space-between; }\n</style>\n</head>\n<body>\n  <header><span class=\"brand\">MINIMAL LUXURY PORTFOLIO LANDING PAGE</span><span style=\"font-size:12px;color:#94A3B8;\">SHEIKH AI Factory Build</span></header>\n  <main>\n    <div class=\"card\">\n      <h1 style=\"margin:0 0 8px;font-size:24px;\">Minimal luxury portfolio landing page</h1>\n      <p style=\"margin:0 0 18px;color:#94A3B8;font-size:14px;\">Interactive starter generated cleanly for live preview and ZIP export.</p>\n      <div style=\"display:flex;gap:10px;\">\n        <input id=\"itemInput\" placeholder=\"Add a new item or milestone...\" />\n        <button id=\"addBtn\">Add Entry</button>\n      </div>\n      <ul id=\"list\"></ul>\n    </div>\n  </main>\n  <script>\n    const list = document.getElementById('list');\n    const input = document.getElementById('itemInput');\n    const items = ['Initial architecture verified', 'Interactive preview active'];\n    function render() {\n      list.innerHTML = items.map((t, i) => '<li><span>' + t + '</span><button onclick=\"removeItem(' + i + ')\" style=\"background:#1E293B;color:#E2E8F0;padding:4px 10px;\">Remove</button></li>').join('');\n    }\n    window.removeItem = (i) => { items.splice(i, 1); render(); };\n    document.getElementById('addBtn').onclick = () => {\n      if (input.value.trim()) { items.unshift(input.value.trim()); input.value = ''; render(); }\n    };\n    render();\n  </script>\n</body>\n</html>",
+      "files": [
+        {
+          "path": "index.html",
+          "language": "html",
+          "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n<title>Minimal luxury portfolio landing page</title>\n<style>\n  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#070B14; color:#E2E8F0; min-height:100vh; display:flex; flex-direction:column; }\n  header { padding:20px 32px; border-bottom:1px solid #1E293B; display:flex; justify-content:space-between; align-items:center; }\n  .brand { font-weight:700; letter-spacing:0.08em; color:#38BDF8; }\n  main { max-width:920px; width:100%; margin:40px auto; padding:0 24px; flex:1; }\n  .card { background:#0F172A; border:1px solid #1E293B; border-radius:14px; padding:24px; margin-bottom:20px; }\n  button { background:#00D4FF; color:#020617; border:none; padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer; }\n  input { background:#020617; border:1px solid #334155; color:#F8FAFC; padding:10px 14px; border-radius:8px; width:65%; }\n  ul { list-style:none; padding:0; margin:16px 0 0; }\n  li { padding:10px 12px; border-bottom:1px solid #1E293B; display:flex; justify-content:space-between; }\n</style>\n</head>\n<body>\n  <header><span class=\"brand\">MINIMAL LUXURY PORTFOLIO LANDING PAGE</span><span style=\"font-size:12px;color:#94A3B8;\">SHEIKH AI Factory Build</span></header>\n  <main>\n    <div class=\"card\">\n      <h1 style=\"margin:0 0 8px;font-size:24px;\">Minimal luxury portfolio landing page</h1>\n      <p style=\"margin:0 0 18px;color:#94A3B8;font-size:14px;\">Interactive starter generated cleanly for live preview and ZIP export.</p>\n      <div style=\"display:flex;gap:10px;\">\n        <input id=\"itemInput\" placeholder=\"Add a new item or milestone...\" />\n        <button id=\"addBtn\">Add Entry</button>\n      </div>\n      <ul id=\"list\"></ul>\n    </div>\n  </main>\n  <script>\n    const list = document.getElementById('list');\n    const input = document.getElementById('itemInput');\n    const items = ['Initial architecture verified', 'Interactive preview active'];\n    function render() {\n      list.innerHTML = items.map((t, i) => '<li><span>' + t + '</span><button onclick=\"removeItem(' + i + ')\" style=\"background:#1E293B;color:#E2E8F0;padding:4px 10px;\">Remove</button></li>').join('');\n    }\n    window.removeItem = (i) => { items.splice(i, 1); render(); };\n    document.getElementById('addBtn').onclick = () => {\n      if (input.value.trim()) { items.unshift(input.value.trim()); input.value = ''; render(); }\n    };\n    render();\n  </script>\n</body>\n</html>"
+        },
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "content": "# Minimal luxury portfolio landing page\n\nMinimal luxury portfolio landing page\n"
+        }
+      ],
+      "features": [
+        "Self-contained HTML5/CSS/JS",
+        "Interactive CRUD state",
+        "Zero external dependencies"
+      ],
+      "modelUsed": "factory-template-fallback",
+      "createdAt": "2026-11-18T03:39:32.121Z"
+    }
+  ],
+  "simulations": [
+    {
+      "id": "sim_bc8a8bd0",
+      "title": "Growth Forecast",
+      "domain": "Strategic & Financial Modeling",
+      "scenarioPrompt": "Evaluate 6-quarter SaaS expansion under conservative and aggressive spend",
+      "variables": [
+        {
+          "name": "Monthly Growth Rate",
+          "value": 8,
+          "unit": "%"
+        },
+        {
+          "name": "Starting Baseline",
+          "value": 100,
+          "unit": "index"
+        },
+        {
+          "name": "Volatility Band",
+          "value": 15,
+          "unit": "%"
+        }
+      ],
+      "timeline": [
+        {
+          "period": "P1",
+          "baseline": 108,
+          "optimistic": 117.7,
+          "conservative": 99.9
+        },
+        {
+          "period": "P2",
+          "baseline": 116.6,
+          "optimistic": 129.2,
+          "conservative": 106.1
+        },
+        {
+          "period": "P3",
+          "baseline": 126,
+          "optimistic": 141.9,
+          "conservative": 112.8
+        },
+        {
+          "period": "P4",
+          "baseline": 136,
+          "optimistic": 155.6,
+          "conservative": 119.7
+        },
+        {
+          "period": "P5",
+          "baseline": 146.9,
+          "optimistic": 170.7,
+          "conservative": 127.1
+        },
+        {
+          "period": "P6",
+          "baseline": 158.7,
+          "optimistic": 187.3,
+          "conservative": 134.9
+        }
+      ],
+      "summary": "Projected 6-period sensitivity model starting at 100 with 8% baseline growth and ±15% variance band.",
+      "keyDrivers": [
+        "Monthly Growth Rate: 8 %",
+        "Starting Baseline: 100 index",
+        "Volatility Band: 15 %"
+      ],
+      "risks": [
+        "Execution slippage widening downside variance",
+        "External demand shock reducing compounding rate"
+      ],
+      "recommendation": "Track leading indicators at P2 and trigger contingency levers if actuals track below conservative curve.",
+      "modelUsed": "deterministic-scenario-engine",
+      "createdAt": "2026-11-18T03:39:32.122Z"
+    }
+  ],
+  "learningTracks": [
+    {
+      "id": "learn_671b5863",
+      "topic": "WebGL & Three.js Shaders",
+      "level": "intermediate",
+      "goal": "Master practical WebGL & Three.js Shaders fundamentals and real-world execution.",
+      "masteryPercent": 42,
+      "modules": [
+        {
+          "id": "mod_1",
+          "title": "Foundations of WebGL & Three.js Shaders",
+          "summary": "Mental models, vocabulary, and core architecture.",
+          "keyConcepts": [
+            "Core Principles",
+            "Terminology",
+            "System Boundaries"
+          ],
+          "completed": true
+        },
+        {
+          "id": "mod_2",
+          "title": "Applied WebGL & Three.js Shaders Workflows",
+          "summary": "Translating theory into reliable production habits.",
+          "keyConcepts": [
+            "Patterns",
+            "Trade-offs",
+            "Verification"
+          ],
+          "completed": false
+        },
+        {
+          "id": "mod_3",
+          "title": "Advanced Mastery & Pitfalls",
+          "summary": "Debugging edge cases and scaling decisions.",
+          "keyConcepts": [
+            "Optimization",
+            "Failure Modes",
+            "Review Loops"
+          ],
+          "completed": false
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc_1",
+          "front": "What is the primary goal of WebGL & Three.js Shaders?",
+          "back": "Master practical WebGL & Three.js Shaders fundamentals and real-world execution.",
+          "mastered": false
+        },
+        {
+          "id": "fc_2",
+          "front": "How do you verify mastery?",
+          "back": "Explain the mechanism clearly and apply it under novel constraints.",
+          "mastered": false
+        }
+      ],
+      "quiz": [
+        {
+          "id": "qz_1",
+          "question": "Which approach yields the strongest retention when mastering WebGL & Three.js Shaders?",
+          "options": [
+            "Passive reading only",
+            "Active recall with applied synthesis",
+            "Memorizing definitions in isolation",
+            "Skipping verification"
+          ],
+          "correctIndex": 1,
+          "explanation": "Active recall paired with practical synthesis builds durable transferrable skill."
+        }
+      ],
+      "modelUsed": "curriculum-fallback",
+      "createdAt": "2026-11-18T03:39:32.123Z",
+      "updatedAt": "2026-11-18T03:39:32.123Z"
+    }
+  ]
+}

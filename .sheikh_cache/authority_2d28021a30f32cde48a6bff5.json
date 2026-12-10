@@ -1,0 +1,63 @@
+{
+  "ownerEmail": null,
+  "passcodeRecord": null,
+  "tokenEpoch": 1,
+  "isLocked": false,
+  "emergencyStopped": false,
+  "lastRestartAt": null,
+  "currentVersion": "4.2.0",
+  "availableVersion": "4.2.0",
+  "updatePolicy": "manual_approval",
+  "permissions": {
+    "aiBehavior": true,
+    "voiceControl": true,
+    "cameraAccess": true,
+    "microphoneAccess": true,
+    "phoneCompanion": true,
+    "memoryWrite": true,
+    "automations": true,
+    "notifications": true,
+    "voiceNotifications": true,
+    "phoneCallingEnabled": false,
+    "selfImprovementAnalysis": true,
+    "softwareUpdatesEnabled": true
+  },
+  "auditLedger": [
+    {
+      "id": "aud_f844b777ba",
+      "timestamp": "2026-11-22T11:22:50.441Z",
+      "kind": "command",
+      "title": "Open permission radar",
+      "detail": "Owner Control Mode",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_a4c16f89b7",
+      "timestamp": "2026-11-22T11:22:49.406Z",
+      "kind": "command",
+      "title": "Open voice macros",
+      "detail": "Agent & Module Hub",
+      "target": "command_router",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    },
+    {
+      "id": "aud_init_1795346559254",
+      "timestamp": "2026-11-22T11:22:39.254Z",
+      "kind": "system",
+      "title": "Master Authority Enclave Initialized",
+      "detail": "Owner sovereignty, permission boundaries, and update rollback guardrails active.",
+      "target": "master_authority",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    }
+  ],
+  "updateProposals": [],
+  "updateHistory": [],
+  "suggestions": []
+}

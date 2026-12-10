@@ -1,0 +1,64 @@
+{
+  "plans": [],
+  "collaborations": [],
+  "nodes": [
+    {
+      "id": "kg_core_sheikh",
+      "label": "SHEIKH AI Core OS",
+      "kind": "project",
+      "summary": "Central personal AI operating system orchestrating agents, memory, and spatial interfaces.",
+      "weight": 10,
+      "sourceType": "manual",
+      "tags": [
+        "core",
+        "os",
+        "intelligence"
+      ],
+      "createdAt": "2026-11-22T11:17:02.755Z"
+    },
+    {
+      "id": "kg_agent_mesh",
+      "label": "20 Specialist Agent Mesh",
+      "kind": "agent",
+      "summary": "Research, Coding, Strategy, Data, Finance, Security, and Creative specialist fleet.",
+      "weight": 8,
+      "sourceType": "manual",
+      "tags": [
+        "agents",
+        "orchestration"
+      ],
+      "createdAt": "2026-11-22T11:17:02.755Z"
+    },
+    {
+      "id": "kg_memory_vault",
+      "label": "Encrypted Memory Vault",
+      "kind": "document",
+      "summary": "AES-256-GCM persistent personal memory and Knowledge Vault semantic index.",
+      "weight": 8,
+      "sourceType": "manual",
+      "tags": [
+        "memory",
+        "security"
+      ],
+      "createdAt": "2026-11-22T11:17:02.755Z"
+    }
+  ],
+  "edges": [
+    {
+      "id": "kge_core_agents",
+      "sourceId": "kg_core_sheikh",
+      "targetId": "kg_agent_mesh",
+      "relation": "orchestrates",
+      "strength": 0.95
+    },
+    {
+      "id": "kge_core_memory",
+      "sourceId": "kg_core_sheikh",
+      "targetId": "kg_memory_vault",
+      "relation": "grounds_in",
+      "strength": 0.9
+    }
+  ],
+  "checkpoints": [],
+  "macros": []
+}

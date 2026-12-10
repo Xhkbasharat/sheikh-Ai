@@ -1,0 +1,305 @@
+{
+  "state": {
+    "version": 1,
+    "personalization": {
+      "assistantName": "SHEIKH AI",
+      "userTitle": "Commander",
+      "personalityPreset": "jarvis_executive",
+      "tone": "jarvis",
+      "mood": "focused",
+      "behaviorStyle": "balanced",
+      "welcomeGreeting": "Welcome back, Commander. All neural subsystems stand ready.",
+      "preferredLanguage": "en"
+    },
+    "visual": {
+      "themePreset": "luxury_black_titanium",
+      "mode": "dark",
+      "accentColor": "#38BDF8",
+      "buttonGlow": "standard",
+      "panelStyle": "titanium_glass",
+      "sidebarStyle": "solid",
+      "holographicEnvironment": "standard",
+      "layoutPreset": "command_left",
+      "typographyScale": "standard",
+      "reducedMotion": false,
+      "widgets": [
+        {
+          "id": "quick_actions",
+          "title": "Quick Actions & Status",
+          "enabled": true,
+          "order": 0,
+          "size": "compact"
+        },
+        {
+          "id": "tasks",
+          "title": "Active Tasks",
+          "enabled": true,
+          "order": 1,
+          "size": "compact"
+        },
+        {
+          "id": "agents",
+          "title": "Specialist Agents",
+          "enabled": true,
+          "order": 2,
+          "size": "compact"
+        },
+        {
+          "id": "live_intel",
+          "title": "Live Internet Intel",
+          "enabled": true,
+          "order": 3,
+          "size": "compact"
+        },
+        {
+          "id": "finance",
+          "title": "Finance Snapshot",
+          "enabled": true,
+          "order": 4,
+          "size": "compact"
+        },
+        {
+          "id": "weather",
+          "title": "Local Weather & Telemetry",
+          "enabled": false,
+          "order": 5,
+          "size": "compact"
+        },
+        {
+          "id": "calendar",
+          "title": "Agenda & Reminders",
+          "enabled": false,
+          "order": 6,
+          "size": "compact"
+        },
+        {
+          "id": "habits",
+          "title": "Habits & Life Goals",
+          "enabled": false,
+          "order": 7,
+          "size": "compact"
+        },
+        {
+          "id": "memory",
+          "title": "Memory Core Highlights",
+          "enabled": false,
+          "order": 8,
+          "size": "compact"
+        },
+        {
+          "id": "research",
+          "title": "Research Queue",
+          "enabled": false,
+          "order": 9,
+          "size": "wide"
+        }
+      ],
+      "disabledModules": []
+    },
+    "avatar": {
+      "eyeColor": "#00E5FF",
+      "chassisFinish": "black_titanium",
+      "characterStyle": "cartoon_chibi",
+      "faceStyle": "classic_cute",
+      "accessory": "none",
+      "animationSpeed": 1,
+      "animationIntensity": 1,
+      "ringCount": 3,
+      "showParticles": true,
+      "showHoloPanels": true,
+      "showEnergyWaves": true,
+      "qualityPreset": "auto",
+      "backgroundMode": "nebula_grid",
+      "forcedState": null
+    },
+    "voice": {
+      "voiceEnabled": true,
+      "liveVoiceName": "Charon",
+      "speakingStyle": "professional",
+      "speechRate": 1,
+      "speechPitch": 1,
+      "outputVolume": 0.9,
+      "wakeWordEnabled": false,
+      "wakeWordPhrase": "Hey Sheikh",
+      "autoSpeakResponse": true
+    },
+    "intelligence": {
+      "defaultModel": "gemini-3.1-flash-lite",
+      "thinkingDepth": "MEDIUM",
+      "searchGroundingEnabled": true,
+      "memoryLearningEnabled": true,
+      "agentCollaborationMode": "multi_specialist",
+      "responseVerbosity": "balanced",
+      "requireApprovalForAllWrites": false
+    },
+    "authority": {
+      "globalPaused": false,
+      "automationsDisabled": false,
+      "agentsPaused": false,
+      "externalConnectionsRevoked": false,
+      "requireApprovalOverride": false,
+      "lastKillSwitchAt": null,
+      "killSwitchReason": null
+    },
+    "customPages": [],
+    "updatedAt": "2026-11-25T09:44:31.658Z"
+  },
+  "versions": [
+    {
+      "id": "v_1",
+      "versionNumber": 1,
+      "summary": "Initial SHEIKH AI Titanium Configuration",
+      "sourceCommand": "system_init",
+      "author": "system",
+      "stateSnapshot": {
+        "version": 1,
+        "personalization": {
+          "assistantName": "SHEIKH AI",
+          "userTitle": "Commander",
+          "personalityPreset": "jarvis_executive",
+          "tone": "jarvis",
+          "mood": "focused",
+          "behaviorStyle": "balanced",
+          "welcomeGreeting": "Welcome back, Commander. All neural subsystems stand ready.",
+          "preferredLanguage": "en"
+        },
+        "visual": {
+          "themePreset": "luxury_black_titanium",
+          "mode": "dark",
+          "accentColor": "#38BDF8",
+          "buttonGlow": "standard",
+          "panelStyle": "titanium_glass",
+          "sidebarStyle": "solid",
+          "holographicEnvironment": "standard",
+          "layoutPreset": "command_left",
+          "typographyScale": "standard",
+          "reducedMotion": false,
+          "widgets": [
+            {
+              "id": "quick_actions",
+              "title": "Quick Actions & Status",
+              "enabled": true,
+              "order": 0,
+              "size": "compact"
+            },
+            {
+              "id": "tasks",
+              "title": "Active Tasks",
+              "enabled": true,
+              "order": 1,
+              "size": "compact"
+            },
+            {
+              "id": "agents",
+              "title": "Specialist Agents",
+              "enabled": true,
+              "order": 2,
+              "size": "compact"
+            },
+            {
+              "id": "live_intel",
+              "title": "Live Internet Intel",
+              "enabled": true,
+              "order": 3,
+              "size": "compact"
+            },
+            {
+              "id": "finance",
+              "title": "Finance Snapshot",
+              "enabled": true,
+              "order": 4,
+              "size": "compact"
+            },
+            {
+              "id": "weather",
+              "title": "Local Weather & Telemetry",
+              "enabled": false,
+              "order": 5,
+              "size": "compact"
+            },
+            {
+              "id": "calendar",
+              "title": "Agenda & Reminders",
+              "enabled": false,
+              "order": 6,
+              "size": "compact"
+            },
+            {
+              "id": "habits",
+              "title": "Habits & Life Goals",
+              "enabled": false,
+              "order": 7,
+              "size": "compact"
+            },
+            {
+              "id": "memory",
+              "title": "Memory Core Highlights",
+              "enabled": false,
+              "order": 8,
+              "size": "compact"
+            },
+            {
+              "id": "research",
+              "title": "Research Queue",
+              "enabled": false,
+              "order": 9,
+              "size": "wide"
+            }
+          ],
+          "disabledModules": []
+        },
+        "avatar": {
+          "eyeColor": "#00E5FF",
+          "chassisFinish": "black_titanium",
+          "characterStyle": "cartoon_chibi",
+          "faceStyle": "classic_cute",
+          "accessory": "none",
+          "animationSpeed": 1,
+          "animationIntensity": 1,
+          "ringCount": 3,
+          "showParticles": true,
+          "showHoloPanels": true,
+          "showEnergyWaves": true,
+          "qualityPreset": "auto",
+          "backgroundMode": "nebula_grid",
+          "forcedState": null
+        },
+        "voice": {
+          "voiceEnabled": true,
+          "liveVoiceName": "Charon",
+          "speakingStyle": "professional",
+          "speechRate": 1,
+          "speechPitch": 1,
+          "outputVolume": 0.9,
+          "wakeWordEnabled": false,
+          "wakeWordPhrase": "Hey Sheikh",
+          "autoSpeakResponse": true
+        },
+        "intelligence": {
+          "defaultModel": "gemini-3.1-flash-lite",
+          "thinkingDepth": "MEDIUM",
+          "searchGroundingEnabled": true,
+          "memoryLearningEnabled": true,
+          "agentCollaborationMode": "multi_specialist",
+          "responseVerbosity": "balanced",
+          "requireApprovalForAllWrites": false
+        },
+        "authority": {
+          "globalPaused": false,
+          "automationsDisabled": false,
+          "agentsPaused": false,
+          "externalConnectionsRevoked": false,
+          "requireApprovalOverride": false,
+          "lastKillSwitchAt": null,
+          "killSwitchReason": null
+        },
+        "customPages": [],
+        "updatedAt": "2026-11-25T09:44:31.658Z"
+      },
+      "createdAt": "2026-11-25T09:44:31.658Z"
+    }
+  ],
+  "redoStack": [],
+  "customAgents": [],
+  "pendingProposals": []
+}

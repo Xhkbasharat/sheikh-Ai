@@ -1,0 +1,125 @@
+{
+  "reports": [
+    {
+      "id": "diag_dc85b01c",
+      "overallStatus": "degraded",
+      "healthScore": 84,
+      "checks": [
+        {
+          "id": "chk_backend_server",
+          "category": "backend",
+          "name": "Express API & Middleware Runtime",
+          "status": "healthy",
+          "latencyMs": 1004,
+          "detail": "Node v22.23.2 running cleanly (uptime 11s, RSS 285 MB)."
+        },
+        {
+          "id": "chk_database_firestore",
+          "category": "database",
+          "name": "Cloud Firestore Database Connectivity",
+          "status": "warning",
+          "latencyMs": 1002,
+          "detail": "Cloud Firestore unreachable (7 PERMISSION_DENIED: Missing or insufficient permissions.). Browser local fallback remains active.",
+          "remediationHint": "Verify firebase-applet-config.json and Google sign-in token."
+        },
+        {
+          "id": "chk_gemini_api",
+          "category": "ai_provider",
+          "name": "Gemini Server-Side Inference API",
+          "status": "awaiting_credentials",
+          "latencyMs": 0,
+          "detail": "GEMINI_API_KEY is not configured in server environment.",
+          "remediationHint": "Check GEMINI_API_KEY quota or network connectivity."
+        },
+        {
+          "id": "chk_nav_modules",
+          "category": "navigation",
+          "name": "Navigation & View Module Integrity",
+          "status": "healthy",
+          "detail": "All 12 critical OS studio modules verified present on disk."
+        },
+        {
+          "id": "chk_frontend_errors",
+          "category": "frontend",
+          "name": "Frontend Runtime Error Monitor",
+          "status": "warning",
+          "detail": "1 frontend runtime error(s) captured. Latest: \"Synthetic test runtime warning\"",
+          "remediationHint": "Inspect captured stack traces below and generate a repair plan."
+        },
+        {
+          "id": "chk_config_creds",
+          "category": "configuration",
+          "name": "External Service Credentials Audit",
+          "status": "awaiting_credentials",
+          "detail": "Optional integrations awaiting user credentials: Google Workspace OAuth (Gmail/Calendar/Drive), YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge.",
+          "remediationHint": "Connect Google Workspace via the Integrations tab or configure optional env vars in .env."
+        },
+        {
+          "id": "chk_feature_infra",
+          "category": "features",
+          "name": "Advanced Capability & Provider Readiness",
+          "status": "healthy",
+          "detail": "3D WebGL Command Room, Three.js GLTF/OBJ Creation Studio, Browser WebM Video Studio, App Factory Sandbox, and Change Engine Validator are locally operational. Cloud Veo video requires a paid API key; OS-level desktop mouse/keyboard control requires a native companion agent."
+        }
+      ],
+      "frontendErrorsCount": 1,
+      "repairPlan": [
+        {
+          "priority": "P1",
+          "target": "Cloud Firestore Database Connectivity",
+          "issue": "Cloud Firestore unreachable (7 PERMISSION_DENIED: Missing or insufficient permissions.). Browser local fallback remains active.",
+          "proposedFix": "Verify firebase-applet-config.json and Google sign-in token.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P2",
+          "target": "Gemini Server-Side Inference API",
+          "issue": "GEMINI_API_KEY is not configured in server environment.",
+          "proposedFix": "Check GEMINI_API_KEY quota or network connectivity.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P1",
+          "target": "Frontend Runtime Error Monitor",
+          "issue": "1 frontend runtime error(s) captured. Latest: \"Synthetic test runtime warning\"",
+          "proposedFix": "Inspect captured stack traces below and generate a repair plan.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P2",
+          "target": "External Service Credentials Audit",
+          "issue": "Optional integrations awaiting user credentials: Google Workspace OAuth (Gmail/Calendar/Drive), YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge.",
+          "proposedFix": "Connect Google Workspace via the Integrations tab or configure optional env vars in .env.",
+          "requiresApproval": true
+        }
+      ],
+      "createdAt": "2026-11-18T03:39:33.130Z"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "chg_2e624f78",
+      "title": "Executive KPI Pulse Panel",
+      "changeType": "component",
+      "targetPath": "src/components/generated/add_an_executive_kpi_pulse_widge.tsx",
+      "instruction": "Add an executive KPI pulse widget displaying active tasks and alerts",
+      "summary": "Sandboxed component proposal for \"Add an executive KPI pulse widget displaying active tasks and alerts\".",
+      "diffPreview": "--- /dev/null\n+++ b/src/components/generated/add_an_executive_kpi_pulse_widge.tsx\n@@ -0,0 +1,15 @@\n+ import React from 'react';\n+ \n+ export interface AddAnExecutiveKpiPulseWidgeProps {\n+   title?: string;\n+ }\n+ \n+ export const AddAnExecutiveKpiPulseWidge: React.FC<AddAnExecutiveKpiPulseWidgeProps> = ({ title = \"Executive KPI Pulse Panel\" }) => {\n+   return (\n+     <section className=\"p-5 rounded-xl border border-slate-800 bg-slate-950 text-slate-100\">\n+       <h3 className=\"text-sm font-semibold text-cyan-400\">{title}</h3>\n+       <p className=\"mt-2 text-xs text-slate-400\">Add an executive KPI pulse widget displaying active tasks and alerts</p>\n+     </section>\n+   );\n+ };\n+ ",
+      "generatedCode": "import React from 'react';\n\nexport interface AddAnExecutiveKpiPulseWidgeProps {\n  title?: string;\n}\n\nexport const AddAnExecutiveKpiPulseWidge: React.FC<AddAnExecutiveKpiPulseWidgeProps> = ({ title = \"Executive KPI Pulse Panel\" }) => {\n  return (\n    <section className=\"p-5 rounded-xl border border-slate-800 bg-slate-950 text-slate-100\">\n      <h3 className=\"text-sm font-semibold text-cyan-400\">{title}</h3>\n      <p className=\"mt-2 text-xs text-slate-400\">Add an executive KPI pulse widget displaying active tasks and alerts</p>\n    </section>\n  );\n};\n",
+      "sandboxValidation": {
+        "passed": true,
+        "syntaxValid": true,
+        "securityPassed": true,
+        "blockedPatterns": [],
+        "warnings": [],
+        "testSummary": "Sandbox passed: TypeScript syntax verified, 0 blocked security patterns across 8 static rules."
+      },
+      "status": "rolled_back",
+      "createdAt": "2026-11-18T03:39:33.131Z",
+      "updatedAt": "2026-11-18T03:39:33.137Z",
+      "backupSnapshot": "{\"customPages\":[],\"capturedAt\":\"2026-11-18T03:39:33.136Z\"}",
+      "deployedTargetTab": null
+    }
+  ],
+  "frontendErrors": []
+}

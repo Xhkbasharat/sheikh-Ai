@@ -1,0 +1,53 @@
+{
+  "ownerEmail": null,
+  "passcodeRecord": null,
+  "tokenEpoch": 1,
+  "isLocked": false,
+  "emergencyStopped": false,
+  "lastRestartAt": null,
+  "currentVersion": "4.2.0",
+  "availableVersion": "4.2.0",
+  "updatePolicy": "manual_approval",
+  "permissions": {
+    "aiBehavior": true,
+    "voiceControl": true,
+    "cameraAccess": true,
+    "microphoneAccess": true,
+    "phoneCompanion": true,
+    "memoryWrite": true,
+    "automations": true,
+    "notifications": true,
+    "voiceNotifications": true,
+    "phoneCallingEnabled": false,
+    "selfImprovementAnalysis": true,
+    "softwareUpdatesEnabled": true
+  },
+  "auditLedger": [
+    {
+      "id": "aud_8091628e3f",
+      "timestamp": "2026-11-22T03:24:39.072Z",
+      "kind": "command",
+      "title": "Background Task Created: Audit System Telemetry",
+      "detail": "Type: monitor, interval: 15m, max runs: 3.",
+      "target": "background_continuity",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true,
+      "relatedId": "ctask_11f82282"
+    },
+    {
+      "id": "aud_init_1795317879037",
+      "timestamp": "2026-11-22T03:24:39.037Z",
+      "kind": "system",
+      "title": "Master Authority Enclave Initialized",
+      "detail": "Owner sovereignty, permission boundaries, and update rollback guardrails active.",
+      "target": "master_authority",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    }
+  ],
+  "updateProposals": [],
+  "updateHistory": [],
+  "suggestions": []
+}

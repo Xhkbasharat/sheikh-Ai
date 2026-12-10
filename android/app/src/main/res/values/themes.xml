@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SheikhAI" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#06080D</item>
+        <item name="android:navigationBarColor">#06080D</item>
+        <item name="android:windowBackground">#06080D</item>
+    </style>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">SHEIKH AI</string>
+    <string name="shortcut_chat_short">AI Chat</string>
+    <string name="shortcut_chat_long">Open SHEIKH AI Chat</string>
+    <string name="shortcut_voice_short">Voice Core</string>
+    <string name="shortcut_voice_long">Start Gemini Live Voice</string>
+    <string name="shortcut_tasks_short">Tasks</string>
+    <string name="shortcut_tasks_long">Manage Directives &amp; Tasks</string>
+</resources>

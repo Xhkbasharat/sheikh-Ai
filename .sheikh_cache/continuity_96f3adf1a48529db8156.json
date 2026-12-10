@@ -1,0 +1,24 @@
+{
+  "scopeKey": "guest:full_e2e_verify_1795318259035",
+  "tasks": [
+    {
+      "id": "ctask_18b91864",
+      "title": "E2E Continuity",
+      "objective": "Verify step",
+      "taskType": "research",
+      "intervalMinutes": 30,
+      "status": "running",
+      "progressPercent": 0,
+      "runsCount": 0,
+      "maxRuns": 2,
+      "lastRunAt": null,
+      "nextRunAt": "2026-11-22T04:00:59.247Z",
+      "lastOutput": "Scheduled and active within authorized scope.",
+      "requiresApproval": false,
+      "approved": true,
+      "createdAt": "2026-11-22T03:30:59.247Z",
+      "updatedAt": "2026-11-22T03:30:59.247Z"
+    }
+  ],
+  "briefings": []
+}

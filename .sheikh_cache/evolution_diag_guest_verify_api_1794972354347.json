@@ -1,0 +1,85 @@
+{
+  "reports": [
+    {
+      "id": "diag_4ef501de",
+      "overallStatus": "degraded",
+      "healthScore": 92,
+      "checks": [
+        {
+          "id": "chk_backend_server",
+          "category": "backend",
+          "name": "Express API & Middleware Runtime",
+          "status": "healthy",
+          "latencyMs": 0,
+          "detail": "Node v22.23.2 running cleanly (uptime 28s, RSS 438 MB)."
+        },
+        {
+          "id": "chk_database_firestore",
+          "category": "database",
+          "name": "Cloud Firestore Database Connectivity",
+          "status": "warning",
+          "latencyMs": 84,
+          "detail": "Cloud Firestore unreachable (7 PERMISSION_DENIED: Missing or insufficient permissions.). Browser local fallback remains active.",
+          "remediationHint": "Verify firebase-applet-config.json and Google sign-in token."
+        },
+        {
+          "id": "chk_gemini_api",
+          "category": "ai_provider",
+          "name": "Gemini Server-Side Inference API",
+          "status": "healthy",
+          "latencyMs": 21874,
+          "detail": "Live Gemini inference verified on gemini-4-hydrogen."
+        },
+        {
+          "id": "chk_nav_modules",
+          "category": "navigation",
+          "name": "Navigation & View Module Integrity",
+          "status": "healthy",
+          "detail": "All 12 critical OS studio modules verified present on disk."
+        },
+        {
+          "id": "chk_frontend_errors",
+          "category": "frontend",
+          "name": "Frontend Runtime Error Monitor",
+          "status": "healthy",
+          "detail": "Zero uncaught frontend runtime errors recorded in current session."
+        },
+        {
+          "id": "chk_config_creds",
+          "category": "configuration",
+          "name": "External Service Credentials Audit",
+          "status": "awaiting_credentials",
+          "detail": "Optional integrations awaiting user credentials: Google Workspace OAuth (Gmail/Calendar/Drive), YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge.",
+          "remediationHint": "Connect Google Workspace via the Integrations tab or configure optional env vars in .env."
+        },
+        {
+          "id": "chk_feature_infra",
+          "category": "features",
+          "name": "Advanced Capability & Provider Readiness",
+          "status": "healthy",
+          "detail": "3D WebGL Command Room, Three.js GLTF/OBJ Creation Studio, Browser WebM Video Studio, App Factory Sandbox, and Change Engine Validator are locally operational. Cloud Veo video requires a paid API key; OS-level desktop mouse/keyboard control requires a native companion agent."
+        }
+      ],
+      "frontendErrorsCount": 0,
+      "repairPlan": [
+        {
+          "priority": "P1",
+          "target": "Cloud Firestore / firebase-applet-config.json & Auth",
+          "issue": "Cloud Firestore returned 7 PERMISSION_DENIED, forcing browser local fallback.",
+          "proposedFix": "Verify project and app settings in firebase-applet-config.json, validate the active Google sign-in token claims, and test Firestore security rules in staging before requesting authorization to deploy rule changes.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P1",
+          "target": "External Service Integrations (.env & Integrations TabUIConfig",
+          "issue": "Optional integrations (Google Workspace OAuth, YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge) are awaiting user credentials.",
+          "proposedFix": "Have an authorized operator connect Google Workspace via the Integrations tab or manually configure the needed API keys and OAuth credentials in the environment configuration with maintainer approval.",
+          "requiresApproval": true
+        }
+      ],
+      "createdAt": "2026-11-18T03:26:37.618Z"
+    }
+  ],
+  "proposals": [],
+  "frontendErrors": []
+}

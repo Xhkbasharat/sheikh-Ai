@@ -1,0 +1,1594 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // PILLAR 0: GLOBAL DEFAULT-DENY CATCH-ALL
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL HARDENED PRIMITIVES & RBAC HELPERS
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'xhkbasharat786@gmail.com')
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp;
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isValidStringList(listVal, maxItems, maxItemLen) {
+      return listVal is list &&
+        listVal.size() <= maxItems &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen));
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATION BLUEPRINTS (PILLAR 2)
+    // =========================================================================
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['id', 'uid', 'email', 'memoryEnabled', 'autoExtractEnabled', 'autoSummarizeEnabled', 'retentionDays', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'email', 'displayName', 'memoryEnabled', 'autoExtractEnabled', 'autoSummarizeEnabled', 'retentionDays', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        isNonEmptyString(data.email, 320) &&
+        (!('displayName' in data) || isOptionalString(data.displayName, 120)) &&
+        data.memoryEnabled is bool &&
+        data.autoExtractEnabled is bool &&
+        data.autoSummarizeEnabled is bool &&
+        data.retentionDays is int && data.retentionDays >= 1 && data.retentionDays <= 3650 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAgentConfig(data) {
+      return data.keys().hasAll(['id', 'uid', 'agentSlug', 'enabled', 'permissionMode', 'maxSteps', 'timeoutMs', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'agentSlug', 'enabled', 'permissionMode', 'allowedTools', 'customInstructions', 'maxSteps', 'timeoutMs', 'missionsCount', 'successCount', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isValidId(data.agentSlug) && data.agentSlug.size() <= 64 &&
+        data.enabled is bool &&
+        data.permissionMode in ['autonomous', 'approval', 'observe'] &&
+        (!('allowedTools' in data) || isValidStringList(data.allowedTools, 50, 80)) &&
+        (!('customInstructions' in data) || isOptionalString(data.customInstructions, 4000)) &&
+        data.maxSteps is int && data.maxSteps >= 1 && data.maxSteps <= 25 &&
+        data.timeoutMs is int && data.timeoutMs >= 1000 && data.timeoutMs <= 120000 &&
+        (!('missionsCount' in data) || (data.missionsCount is int && data.missionsCount >= 0)) &&
+        (!('successCount' in data) || (data.successCount is int && data.successCount >= 0)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkspaceConnection(data) {
+      return data.keys().hasAll(['id', 'uid', 'service', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'service', 'accountEmail', 'scopes', 'status', 'lastSyncAt', 'metadataJson', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data['service'], 64) &&
+        (!('accountEmail' in data) || isOptionalString(data.accountEmail, 320)) &&
+        (!('scopes' in data) || isValidStringList(data.scopes, 30, 200)) &&
+        data.status in ['connected', 'disconnected', 'expired'] &&
+        (!('lastSyncAt' in data) || data.lastSyncAt == null || isValidTimestamp(data.lastSyncAt)) &&
+        (!('metadataJson' in data) || data.metadataJson is map) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProactivePreferences(data) {
+      return data.keys().hasAll(['id', 'uid', 'timezone', 'preferredLanguage', 'briefingsEnabled', 'quietHoursEnabled', 'pushEnabled', 'inAppEnabled', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'timezone', 'preferredLanguage', 'briefingsEnabled', 'quietHoursEnabled', 'quietHoursStart', 'quietHoursEnd', 'morningBriefingTime', 'eveningSummaryTime', 'weeklyReportDay', 'pushEnabled', 'inAppEnabled', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.timezone, 64) &&
+        isNonEmptyString(data.preferredLanguage, 32) &&
+        data.briefingsEnabled is bool &&
+        data.quietHoursEnabled is bool &&
+        (!('quietHoursStart' in data) || isOptionalString(data.quietHoursStart, 10)) &&
+        (!('quietHoursEnd' in data) || isOptionalString(data.quietHoursEnd, 10)) &&
+        (!('morningBriefingTime' in data) || isOptionalString(data.morningBriefingTime, 10)) &&
+        (!('eveningSummaryTime' in data) || isOptionalString(data.eveningSummaryTime, 10)) &&
+        (!('weeklyReportDay' in data) || isOptionalString(data.weeklyReportDay, 16)) &&
+        data.pushEnabled is bool &&
+        data.inAppEnabled is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSyncedUserState(data) {
+      return data.keys().hasAll(['id', 'uid', 'syncVersion', 'stateJson', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'syncVersion', 'stateJson', 'lastSyncedByDeviceId', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.syncVersion is int && data.syncVersion >= 1 &&
+        data.stateJson is map && data.stateJson.keys().size() <= 30 &&
+        (!('lastSyncedByDeviceId' in data) || isOptionalString(data.lastSyncedByDeviceId, 128)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMemoryItem(data) {
+      return data.keys().hasAll(['id', 'uid', 'category', 'content', 'contentHash', 'source', 'sensitivityLevel', 'isEncrypted', 'pinned', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'category', 'content', 'contentHash', 'source', 'sensitivityLevel', 'isEncrypted', 'confidence', 'pinned', 'status', 'embedding', 'lastAccessedAt', 'expiresAt', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.category, 64) &&
+        isNonEmptyString(data.content, 20000) &&
+        isNonEmptyString(data.contentHash, 128) &&
+        isNonEmptyString(data.source, 64) &&
+        data.sensitivityLevel in ['standard', 'sensitive', 'restricted'] &&
+        data.isEncrypted is bool &&
+        (!('confidence' in data) || (data.confidence is number && data.confidence >= 0 && data.confidence <= 1)) &&
+        data.pinned is bool &&
+        data.status in ['active', 'archived', 'deleted'] &&
+        (!('embedding' in data) || data.embedding == null || (data.embedding is list && data.embedding.size() <= 768 && (data.embedding.size() == 0 || data.embedding[0] is number))) &&
+        (!('lastAccessedAt' in data) || data.lastAccessedAt == null || isValidTimestamp(data.lastAccessedAt)) &&
+        (!('expiresAt' in data) || data.expiresAt == null || isValidTimestamp(data.expiresAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConversationSummary(data) {
+      return data.keys().hasAll(['id', 'uid', 'sessionId', 'title', 'summaryText', 'messageCount', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'sessionId', 'title', 'summaryText', 'keyTopics', 'messageCount', 'embedding', 'createdAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.sessionId, 128) &&
+        isNonEmptyString(data.title, 240) &&
+        isNonEmptyString(data.summaryText, 12000) &&
+        (!('keyTopics' in data) || isValidStringList(data.keyTopics, 20, 100)) &&
+        data.messageCount is int && data.messageCount >= 0 &&
+        (!('embedding' in data) || data.embedding == null || (data.embedding is list && data.embedding.size() <= 768 && (data.embedding.size() == 0 || data.embedding[0] is number))) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidMemoryTask(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'status', 'priority', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'description', 'status', 'priority', 'deadline', 'followUpInstruction', 'embedding', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 240) &&
+        (!('description' in data) || isOptionalString(data.description, 4000)) &&
+        data.status in ['pending', 'in_progress', 'completed', 'cancelled'] &&
+        data.priority in ['low', 'medium', 'high', 'urgent'] &&
+        (!('deadline' in data) || isOptionalString(data.deadline, 100)) &&
+        (!('followUpInstruction' in data) || isOptionalString(data.followUpInstruction, 1000)) &&
+        (!('embedding' in data) || data.embedding == null || (data.embedding is list && data.embedding.size() <= 768 && (data.embedding.size() == 0 || data.embedding[0] is number))) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidOrchestratorTask(data) {
+      return data.keys().hasAll(['id', 'uid', 'objective', 'executionMode', 'status', 'currentStepIndex', 'totalSteps', 'progressPercent', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'objective', 'executionMode', 'status', 'assignedAgents', 'currentStepIndex', 'totalSteps', 'progressPercent', 'checkpointJson', 'finalSummary', 'errorMessage', 'startedAt', 'completedAt', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.objective, 4000) &&
+        data.executionMode in ['autonomous', 'approval', 'observe'] &&
+        data.status in ['queued', 'planning', 'running', 'awaiting_approval', 'paused', 'completed', 'failed', 'cancelled'] &&
+        (!('assignedAgents' in data) || isValidStringList(data.assignedAgents, 15, 64)) &&
+        data.currentStepIndex is int && data.currentStepIndex >= 0 &&
+        data.totalSteps is int && data.totalSteps >= 0 &&
+        data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+        (!('checkpointJson' in data) || data.checkpointJson is map) &&
+        (!('finalSummary' in data) || isOptionalString(data.finalSummary, 20000)) &&
+        (!('errorMessage' in data) || isOptionalString(data.errorMessage, 4000)) &&
+        (!('startedAt' in data) || data.startedAt == null || isValidTimestamp(data.startedAt)) &&
+        (!('completedAt' in data) || data.completedAt == null || isValidTimestamp(data.completedAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidApprovalRequest(data) {
+      return data.keys().hasAll(['id', 'uid', 'taskId', 'stepId', 'agentSlug', 'toolName', 'summary', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'taskId', 'stepId', 'agentSlug', 'toolName', 'actionType', 'summary', 'impactDetails', 'proposedArgs', 'status', 'decisionNote', 'decidedAt', 'createdAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.taskId is int && data.taskId > 0 &&
+        data.stepId is int && data.stepId > 0 &&
+        isNonEmptyString(data.agentSlug, 64) &&
+        isNonEmptyString(data.toolName, 80) &&
+        (!('actionType' in data) || isOptionalString(data.actionType, 80)) &&
+        isNonEmptyString(data.summary, 500) &&
+        (!('impactDetails' in data) || isOptionalString(data.impactDetails, 1000)) &&
+        (!('proposedArgs' in data) || data.proposedArgs is map) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        (!('decisionNote' in data) || isOptionalString(data.decisionNote, 1000)) &&
+        (!('decidedAt' in data) || data.decidedAt == null || isValidTimestamp(data.decidedAt)) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidBrowserMonitor(data) {
+      return data.keys().hasAll(['id', 'uid', 'name', 'url', 'pollingEnabled', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'name', 'url', 'selector', 'pollingEnabled', 'intervalSeconds', 'lastHash', 'lastExcerpt', 'lastStatusCode', 'changeDetected', 'lastCheckedAt', 'nextCheckAt', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.name, 200) &&
+        isNonEmptyString(data.url, 2048) &&
+        (!('selector' in data) || isOptionalString(data.selector, 200)) &&
+        data.pollingEnabled is bool &&
+        (!('intervalSeconds' in data) || (data.intervalSeconds is int && data.intervalSeconds >= 60)) &&
+        (!('lastHash' in data) || isOptionalString(data.lastHash, 128)) &&
+        (!('lastExcerpt' in data) || isOptionalString(data.lastExcerpt, 2000)) &&
+        (!('lastStatusCode' in data) || data.lastStatusCode == null || data.lastStatusCode is int) &&
+        (!('changeDetected' in data) || data.changeDetected is bool) &&
+        (!('lastCheckedAt' in data) || data.lastCheckedAt == null || isValidTimestamp(data.lastCheckedAt)) &&
+        (!('nextCheckAt' in data) || data.nextCheckAt == null || isValidTimestamp(data.nextCheckAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBackgroundJob(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'jobType', 'scheduleType', 'timezone', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'description', 'jobType', 'scheduleType', 'scheduleConfig', 'timezone', 'status', 'payload', 'requiresExternalPermission', 'permissionGranted', 'retryCount', 'maxRetries', 'lastRunAt', 'nextRunAt', 'lastStatus', 'lockedAt', 'lockOwner', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 240) &&
+        (!('description' in data) || isOptionalString(data.description, 2000)) &&
+        isNonEmptyString(data.jobType, 64) &&
+        data.scheduleType in ['once', 'interval', 'daily', 'weekly', 'cron'] &&
+        (!('scheduleConfig' in data) || data.scheduleConfig is map) &&
+        isNonEmptyString(data.timezone, 64) &&
+        data.status in ['active', 'paused', 'completed', 'failed', 'cancelled'] &&
+        (!('payload' in data) || data.payload is map) &&
+        (!('requiresExternalPermission' in data) || data.requiresExternalPermission is bool) &&
+        (!('permissionGranted' in data) || data.permissionGranted is bool) &&
+        (!('retryCount' in data) || (data.retryCount is int && data.retryCount >= 0)) &&
+        (!('maxRetries' in data) || (data.maxRetries is int && data.maxRetries >= 0 && data.maxRetries <= 10)) &&
+        (!('lastRunAt' in data) || data.lastRunAt == null || isValidTimestamp(data.lastRunAt)) &&
+        (!('nextRunAt' in data) || data.nextRunAt == null || isValidTimestamp(data.nextRunAt)) &&
+        (!('lastStatus' in data) || isOptionalString(data.lastStatus, 64)) &&
+        (!('lockedAt' in data) || data.lockedAt == null || isValidTimestamp(data.lockedAt)) &&
+        (!('lockOwner' in data) || isOptionalString(data.lockOwner, 128)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSmartReminder(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'recurrence', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'notes', 'naturalLanguageInput', 'dueAt', 'timezone', 'recurrence', 'status', 'jobId', 'lastTriggeredAt', 'nextTriggerAt', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 240) &&
+        (!('notes' in data) || isOptionalString(data.notes, 2000)) &&
+        (!('naturalLanguageInput' in data) || isOptionalString(data.naturalLanguageInput, 500)) &&
+        (!('dueAt' in data) || data.dueAt == null || isValidTimestamp(data.dueAt)) &&
+        (!('timezone' in data) || isOptionalString(data.timezone, 64)) &&
+        isNonEmptyString(data.recurrence, 64) &&
+        data.status in ['active', 'paused', 'completed', 'cancelled'] &&
+        (!('jobId' in data) || data.jobId == null || data.jobId is int) &&
+        (!('lastTriggeredAt' in data) || data.lastTriggeredAt == null || isValidTimestamp(data.lastTriggeredAt)) &&
+        (!('nextTriggerAt' in data) || data.nextTriggerAt == null || isValidTimestamp(data.nextTriggerAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAutomationWorkflow(data) {
+      return data.keys().hasAll(['id', 'uid', 'name', 'triggerType', 'actionType', 'status', 'externalPermissionGranted', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'name', 'description', 'triggerType', 'triggerConfig', 'conditionType', 'conditionConfig', 'actionType', 'actionConfig', 'status', 'externalPermissionGranted', 'lastTriggeredAt', 'lastOutcome', 'jobId', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.name, 200) &&
+        (!('description' in data) || isOptionalString(data.description, 2000)) &&
+        isNonEmptyString(data.triggerType, 64) &&
+        (!('triggerConfig' in data) || data.triggerConfig is map) &&
+        (!('conditionType' in data) || isOptionalString(data.conditionType, 64)) &&
+        (!('conditionConfig' in data) || data.conditionConfig is map) &&
+        isNonEmptyString(data.actionType, 64) &&
+        (!('actionConfig' in data) || data.actionConfig is map) &&
+        data.status in ['active', 'paused'] &&
+        data.externalPermissionGranted is bool &&
+        (!('lastTriggeredAt' in data) || data.lastTriggeredAt == null || isValidTimestamp(data.lastTriggeredAt)) &&
+        (!('lastOutcome' in data) || isOptionalString(data.lastOutcome, 400)) &&
+        (!('jobId' in data) || data.jobId == null || data.jobId is int) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPushDeviceToken(data) {
+      return data.keys().hasAll(['id', 'uid', 'platform', 'deviceLabel', 'token', 'isActive', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'platform', 'deviceLabel', 'token', 'isActive', 'lastUsedAt', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.platform in ['web', 'android', 'desktop'] &&
+        isNonEmptyString(data.deviceLabel, 160) &&
+        isNonEmptyString(data.token, 1024) &&
+        data.isActive is bool &&
+        (!('lastUsedAt' in data) || data.lastUsedAt == null || isValidTimestamp(data.lastUsedAt)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserNotification(data) {
+      return data.keys().hasAll(['id', 'uid', 'category', 'title', 'message', 'severity', 'isRead', 'requiresApproval', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'category', 'title', 'message', 'severity', 'isRead', 'requiresApproval', 'approvalStatus', 'relatedJobId', 'relatedWorkflowId', 'pushDeliveryStatus', 'pushDeliveryDetails', 'metadataJson', 'createdAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.category, 64) &&
+        isNonEmptyString(data.title, 240) &&
+        isNonEmptyString(data.message, 4000) &&
+        data.severity in ['info', 'success', 'warning', 'error'] &&
+        data.isRead is bool &&
+        data.requiresApproval is bool &&
+        (!('approvalStatus' in data) || data.approvalStatus == null || data.approvalStatus in ['pending', 'approved', 'rejected']) &&
+        (!('relatedJobId' in data) || data.relatedJobId == null || data.relatedJobId is int) &&
+        (!('relatedWorkflowId' in data) || data.relatedWorkflowId == null || data.relatedWorkflowId is int) &&
+        (!('pushDeliveryStatus' in data) || isOptionalString(data.pushDeliveryStatus, 64)) &&
+        (!('pushDeliveryDetails' in data) || isOptionalString(data.pushDeliveryDetails, 500)) &&
+        (!('metadataJson' in data) || data.metadataJson is map) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidKnowledgeCollection(data) {
+      return data.keys().hasAll(['id', 'uid', 'name', 'color', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'name', 'description', 'color', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.name, 160) &&
+        (!('description' in data) || isOptionalString(data.description, 1000)) &&
+        isNonEmptyString(data.color, 32) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidKnowledgeDocument(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'fileName', 'fileType', 'fileSizeBytes', 'sha256Hash', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'collectionId', 'title', 'fileName', 'fileType', 'mimeType', 'fileSizeBytes', 'sha256Hash', 'sourceType', 'sourceUrl', 'status', 'errorMessage', 'chunkCount', 'pageCount', 'wordCount', 'summaryText', 'rawExtractedText', 'tags', 'retentionDays', 'expiresAt', 'metadataJson', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        (!('collectionId' in data) || data.collectionId == null || data.collectionId is int) &&
+        isNonEmptyString(data.title, 300) &&
+        isNonEmptyString(data.fileName, 300) &&
+        isNonEmptyString(data.fileType, 120) &&
+        (!('mimeType' in data) || isOptionalString(data.mimeType, 160)) &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 20000000 &&
+        isNonEmptyString(data.sha256Hash, 128) &&
+        (!('sourceType' in data) || isOptionalString(data.sourceType, 64)) &&
+        (!('sourceUrl' in data) || isOptionalString(data.sourceUrl, 2048)) &&
+        data.status in ['processing', 'indexed', 'failed'] &&
+        (!('errorMessage' in data) || isOptionalString(data.errorMessage, 2000)) &&
+        (!('chunkCount' in data) || (data.chunkCount is int && data.chunkCount >= 0)) &&
+        (!('pageCount' in data) || (data.pageCount is int && data.pageCount >= 0)) &&
+        (!('wordCount' in data) || (data.wordCount is int && data.wordCount >= 0)) &&
+        (!('summaryText' in data) || isOptionalString(data.summaryText, 8000)) &&
+        (!('rawExtractedText' in data) || isOptionalString(data.rawExtractedText, 200000)) &&
+        (!('tags' in data) || isValidStringList(data.tags, 25, 64)) &&
+        (!('retentionDays' in data) || (data.retentionDays is int && data.retentionDays >= 1 && data.retentionDays <= 3650)) &&
+        (!('expiresAt' in data) || data.expiresAt == null || isValidTimestamp(data.expiresAt)) &&
+        (!('metadataJson' in data) || data.metadataJson is map) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserDevice(data) {
+      return data.keys().hasAll(['id', 'uid', 'deviceId', 'platform', 'deviceName', 'status', 'lastActiveAt', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'deviceId', 'platform', 'deviceName', 'appVersion', 'status', 'lastSyncedVersion', 'lastActiveAt', 'revokedAt', 'createdAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isValidId(data.deviceId) &&
+        data.platform in ['web', 'android', 'desktop'] &&
+        isNonEmptyString(data.deviceName, 160) &&
+        (!('appVersion' in data) || isOptionalString(data.appVersion, 64)) &&
+        data.status in ['active', 'revoked'] &&
+        (!('lastSyncedVersion' in data) || (data.lastSyncedVersion is int && data.lastSyncedVersion >= 0)) &&
+        isValidTimestamp(data.lastActiveAt) &&
+        (!('revokedAt' in data) || data.revokedAt == null || isValidTimestamp(data.revokedAt)) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSearchHistoryItem(data) {
+      return data.keys().hasAll(['id', 'uid', 'userId', 'query', 'platforms', 'resultCount', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'userId', 'query', 'platforms', 'resultCount', 'summaryPreview', 'createdAt']) &&
+        isNonEmptyString(data.id, 64) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.userId is int && data.userId > 0 &&
+        isNonEmptyString(data.query, 400) &&
+        isValidStringList(data.platforms, 12, 32) &&
+        data.resultCount is int && data.resultCount >= 0 &&
+        (!('summaryPreview' in data) || isOptionalString(data.summaryPreview, 800)) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDigitalTwinProfile(data) {
+      return data.keys().hasAll(['id', 'uid', 'preferredCommunicationStyle', 'learningEnabled', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'preferredCommunicationStyle', 'decisionStyle', 'workingHours', 'recurringRoutines', 'longTermProjects', 'goals', 'frequentWorkflows', 'approvedPreferences', 'learningEnabled', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.preferredCommunicationStyle, 500) &&
+        (!('decisionStyle' in data) || isOptionalString(data.decisionStyle, 500)) &&
+        (!('workingHours' in data) || isOptionalString(data.workingHours, 200)) &&
+        (!('recurringRoutines' in data) || isValidStringList(data.recurringRoutines, 40, 300)) &&
+        (!('longTermProjects' in data) || isValidStringList(data.longTermProjects, 40, 300)) &&
+        (!('goals' in data) || isValidStringList(data.goals, 40, 300)) &&
+        (!('frequentWorkflows' in data) || isValidStringList(data.frequentWorkflows, 40, 300)) &&
+        (!('approvedPreferences' in data) || isValidStringList(data.approvedPreferences, 60, 400)) &&
+        data.learningEnabled is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProjectMission(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'objective', 'status', 'executionMode', 'progressPercent', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'objective', 'status', 'executionMode', 'progressPercent', 'milestonesJson', 'artifactsJson', 'summaryMarkdown', 'errorMessage', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 300) &&
+        isNonEmptyString(data.objective, 6000) &&
+        data.status in ['planned', 'running', 'paused', 'awaiting_approval', 'completed', 'failed', 'cancelled'] &&
+        data.executionMode in ['observe', 'approval', 'autonomous'] &&
+        data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+        (!('milestonesJson' in data) || (data.milestonesJson is list && data.milestonesJson.size() <= 40)) &&
+        (!('artifactsJson' in data) || (data.artifactsJson is list && data.artifactsJson.size() <= 40)) &&
+        (!('summaryMarkdown' in data) || isOptionalString(data.summaryMarkdown, 40000)) &&
+        (!('errorMessage' in data) || isOptionalString(data.errorMessage, 2000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMeetingRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'consentConfirmed', 'transcriptText', 'summaryMarkdown', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'consentConfirmed', 'transcriptText', 'summaryMarkdown', 'decisions', 'actionItems', 'participants', 'durationLabel', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 300) &&
+        data.consentConfirmed is bool &&
+        isNonEmptyString(data.transcriptText, 120000) &&
+        isNonEmptyString(data.summaryMarkdown, 30000) &&
+        (!('decisions' in data) || isValidStringList(data.decisions, 40, 500)) &&
+        (!('actionItems' in data) || isValidStringList(data.actionItems, 60, 500)) &&
+        (!('participants' in data) || isValidStringList(data.participants, 40, 120)) &&
+        (!('durationLabel' in data) || isOptionalString(data.durationLabel, 64)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFinanceEntry(data) {
+      return data.keys().hasAll(['id', 'uid', 'type', 'category', 'description', 'amount', 'currency', 'entryDate', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'type', 'category', 'description', 'amount', 'currency', 'entryDate', 'recurring', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.type in ['income', 'expense', 'subscription'] &&
+        isNonEmptyString(data.category, 80) &&
+        isNonEmptyString(data.description, 400) &&
+        data.amount is number && data.amount >= 0 &&
+        isNonEmptyString(data.currency, 12) &&
+        isNonEmptyString(data.entryDate, 32) &&
+        (!('recurring' in data) || data.recurring is bool) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFinanceBudget(data) {
+      return data.keys().hasAll(['id', 'uid', 'category', 'monthlyLimit', 'currency', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'category', 'monthlyLimit', 'currency', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.category, 80) &&
+        data.monthlyLimit is number && data.monthlyLimit >= 0 &&
+        isNonEmptyString(data.currency, 12) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTranslationRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'sourceLanguage', 'targetLanguage', 'sourceText', 'translatedText', 'mode', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'sourceLanguage', 'targetLanguage', 'sourceText', 'translatedText', 'mode', 'detectedLanguage', 'createdAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.sourceLanguage, 64) &&
+        isNonEmptyString(data.targetLanguage, 64) &&
+        isNonEmptyString(data.sourceText, 60000) &&
+        isNonEmptyString(data.translatedText, 60000) &&
+        data.mode in ['text', 'document', 'voice'] &&
+        (!('detectedLanguage' in data) || isOptionalString(data.detectedLanguage, 64)) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidLifeGoal(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'category', 'progressPercent', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'description', 'category', 'targetDate', 'progressPercent', 'status', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 240) &&
+        (!('description' in data) || isOptionalString(data.description, 2000)) &&
+        isNonEmptyString(data.category, 80) &&
+        (!('targetDate' in data) || isOptionalString(data.targetDate, 64)) &&
+        data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+        data.status in ['active', 'completed', 'paused'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabitItem(data) {
+      return data.keys().hasAll(['id', 'uid', 'name', 'cadence', 'streakCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'name', 'cadence', 'streakCount', 'lastCompletedDate', 'createdAt', 'updatedAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.name, 200) &&
+        data.cadence in ['daily', 'weekly'] &&
+        data.streakCount is int && data.streakCount >= 0 &&
+        (!('lastCompletedDate' in data) || isOptionalString(data.lastCompletedDate, 32)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCreativeAsset(data) {
+      return data.keys().hasAll(['id', 'uid', 'kind', 'title', 'prompt', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'kind', 'title', 'prompt', 'content', 'metadataJson', 'createdAt']) &&
+        data.id is int && data.id > 0 &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.kind in ['svg_design', 'presentation', 'copy', 'voiceover'] &&
+        isNonEmptyString(data.title, 240) &&
+        isNonEmptyString(data.prompt, 4000) &&
+        isNonEmptyString(data.content, 200000) &&
+        (!('metadataJson' in data) || data.metadataJson is map) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidMasterControlConfig(data) {
+      return data.keys().hasAll(['id', 'uid', 'version', 'stateJson', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'version', 'stateJson', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.version is int && data.version >= 1 &&
+        isNonEmptyString(data.stateJson, 120000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMasterControlVersion(data) {
+      return data.keys().hasAll(['id', 'uid', 'versionNumber', 'summary', 'author', 'stateJson', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'versionNumber', 'summary', 'sourceCommand', 'author', 'stateJson', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.versionNumber is int && data.versionNumber >= 1 &&
+        isNonEmptyString(data.summary, 500) &&
+        (!('sourceCommand' in data) || isOptionalString(data.sourceCommand, 1000)) &&
+        data.author in ['user_nl', 'user_ui', 'restore', 'system'] &&
+        isNonEmptyString(data.stateJson, 120000) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCustomAgent(data) {
+      return data.keys().hasAll(['id', 'uid', 'slug', 'name', 'role', 'permissionMode', 'enabled', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'slug', 'name', 'codeName', 'role', 'description', 'systemInstructions', 'allowedTools', 'permissionMode', 'enabled', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isValidId(data.slug) &&
+        isNonEmptyString(data.name, 120) &&
+        (!('codeName' in data) || isOptionalString(data.codeName, 60)) &&
+        isNonEmptyString(data.role, 200) &&
+        (!('description' in data) || isOptionalString(data.description, 1000)) &&
+        (!('systemInstructions' in data) || isOptionalString(data.systemInstructions, 4000)) &&
+        (!('allowedTools' in data) || isValidStringList(data.allowedTools, 32, 80)) &&
+        data.permissionMode in ['observe', 'approval', 'autonomous'] &&
+        data.enabled is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidKnowledgeGraphRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'graphJson', 'nodeCount', 'edgeCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'graphJson', 'nodeCount', 'edgeCount', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.graphJson, 200000) &&
+        data.nodeCount is int && data.nodeCount >= 0 && data.nodeCount <= 2000 &&
+        data.edgeCount is int && data.edgeCount >= 0 && data.edgeCount <= 5000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVisualWorkflowRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'name', 'enabled', 'workflowJson', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'name', 'description', 'enabled', 'workflowJson', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.name, 200) &&
+        (!('description' in data) || isOptionalString(data.description, 1000)) &&
+        data.enabled is bool &&
+        isNonEmptyString(data.workflowJson, 120000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommandHistoryEntry(data) {
+      return data.keys().hasAll(['id', 'uid', 'command', 'source', 'route', 'status', 'summary', 'latencyMs', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'command', 'source', 'route', 'status', 'summary', 'latencyMs', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.command, 4000) &&
+        data.source in ['dashboard', 'chat', 'voice', 'master_control', 'workflow', 'replay'] &&
+        isNonEmptyString(data.route, 120) &&
+        data.status in ['success', 'pending_approval', 'failed'] &&
+        isNonEmptyString(data.summary, 2000) &&
+        data.latencyMs is int && data.latencyMs >= 0 && data.latencyMs <= 600000 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidChangeProposalRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'title', 'changeType', 'status', 'proposalJson', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'title', 'changeType', 'status', 'proposalJson', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.title, 240) &&
+        data.changeType in ['component', 'module', 'navigation', 'migration', 'api_integration'] &&
+        data.status in ['draft', 'validated', 'rejected', 'approved_deployed', 'rolled_back'] &&
+        isNonEmptyString(data.proposalJson, 200000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLearningTrackRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'topic', 'level', 'masteryPercent', 'trackJson', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'topic', 'level', 'masteryPercent', 'trackJson', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        isNonEmptyString(data.topic, 240) &&
+        data.level in ['beginner', 'intermediate', 'advanced'] &&
+        data.masteryPercent is int && data.masteryPercent >= 0 && data.masteryPercent <= 100 &&
+        isNonEmptyString(data.trackJson, 160000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDiagnosticReportRecord(data) {
+      return data.keys().hasAll(['id', 'uid', 'overallStatus', 'healthScore', 'reportJson', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'overallStatus', 'healthScore', 'reportJson', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) && data.uid == request.auth.uid &&
+        data.overallStatus in ['healthy', 'degraded', 'critical'] &&
+        data.healthScore is int && data.healthScore >= 0 && data.healthScore <= 100 &&
+        isNonEmptyString(data.reportJson, 160000) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // =========================================================================
+    // CONNECTIVITY HEALTH PROBE
+    // =========================================================================
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+      allow list, write: if false;
+    }
+
+    // =========================================================================
+    // SYSTEM-MANAGED CATALOGS & ADMIN ALLOWLIST
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && request.auth.uid == adminUid;
+      allow list, write: if false;
+    }
+
+    match /agents/{agentSlug} {
+      allow get: if isVerifiedUser() && isValidId(agentSlug);
+      allow list: if isVerifiedUser();
+      allow write: if false;
+    }
+
+    match /tools/{toolName} {
+      allow get: if isVerifiedUser() && isValidId(toolName);
+      allow list: if isVerifiedUser();
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // MASTER USER PROFILE (PII PROTECTED)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && (isOwner(userId) || isAdmin()) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'memoryEnabled', 'autoExtractEnabled', 'autoSummarizeEnabled', 'retentionDays', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // -----------------------------------------------------------------------
+      // AGENT CONFIGS (System Telemetry Protected)
+      // -----------------------------------------------------------------------
+      match /agentConfigs/{agentSlug} {
+        allow get: if isValidId(userId) && isValidId(agentSlug) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(agentSlug) && isOwner(userId) &&
+          isValidAgentConfig(incoming()) &&
+          incoming().agentSlug == agentSlug &&
+          (!('missionsCount' in incoming()) || incoming().missionsCount == 0) &&
+          (!('successCount' in incoming()) || incoming().successCount == 0) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(agentSlug) && (isOwner(userId) || isAdmin()) &&
+          isValidAgentConfig(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().agentSlug == existing().agentSlug &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'permissionMode', 'allowedTools', 'customInstructions', 'maxSteps', 'timeoutMs', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // WORKSPACE CONNECTIONS
+      // -----------------------------------------------------------------------
+      match /workspaceConnections/{serviceId} {
+        allow get: if isValidId(userId) && isValidId(serviceId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(serviceId) && isOwner(userId) &&
+          isValidWorkspaceConnection(incoming()) &&
+          incoming()['service'] == serviceId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(serviceId) && (isOwner(userId) || isAdmin()) &&
+          isValidWorkspaceConnection(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming()['service'] == existing()['service'] &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['accountEmail', 'scopes', 'status', 'lastSyncAt', 'metadataJson', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(serviceId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // PROACTIVE PREFERENCES
+      // -----------------------------------------------------------------------
+      match /proactivePreferences/{prefId} {
+        allow get: if isValidId(userId) && isValidId(prefId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(prefId) && isOwner(userId) &&
+          isValidProactivePreferences(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(prefId) && (isOwner(userId) || isAdmin()) &&
+          isValidProactivePreferences(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['timezone', 'preferredLanguage', 'briefingsEnabled', 'quietHoursEnabled', 'quietHoursStart', 'quietHoursEnd', 'morningBriefingTime', 'eveningSummaryTime', 'weeklyReportDay', 'pushEnabled', 'inAppEnabled', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // CROSS-DEVICE SYNCED STATE
+      // -----------------------------------------------------------------------
+      match /syncedUserState/{stateId} {
+        allow get: if isValidId(userId) && isValidId(stateId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(stateId) && isOwner(userId) &&
+          isValidSyncedUserState(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(stateId) && (isOwner(userId) || isAdmin()) &&
+          isValidSyncedUserState(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              incoming().syncVersion >= existing().syncVersion &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['syncVersion', 'stateJson', 'lastSyncedByDeviceId', 'updatedAt'])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // MEMORY VAULT & EPISODIC SUMMARIES & TASKS
+      // -----------------------------------------------------------------------
+      match /memories/{memoryId} {
+        allow get: if isValidId(userId) && isValidId(memoryId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(memoryId) && isOwner(userId) &&
+          isValidMemoryItem(incoming()) &&
+          !('embedding' in incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(memoryId) && (isOwner(userId) || isAdmin()) &&
+          isValidMemoryItem(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['category', 'content', 'contentHash', 'sensitivityLevel', 'pinned', 'status', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(memoryId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /conversationSummaries/{summaryId} {
+        allow get: if isValidId(userId) && isValidId(summaryId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(summaryId) && isOwner(userId) &&
+          isValidConversationSummary(incoming()) &&
+          !('embedding' in incoming()) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(summaryId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /memoryTasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(taskId) && isOwner(userId) &&
+          isValidMemoryTask(incoming()) &&
+          !('embedding' in incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin()) &&
+          isValidMemoryTask(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              !(existing().status in ['completed', 'cancelled']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'status', 'priority', 'deadline', 'followUpInstruction', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // SYSTEM-ONLY AUDIT & TELEMETRY SUBCOLLECTIONS
+      // -----------------------------------------------------------------------
+      match /memoryAuditLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /orchestratorTaskSteps/{stepId} {
+        allow get: if isValidId(userId) && isValidId(stepId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /toolExecutions/{executionId} {
+        allow get: if isValidId(userId) && isValidId(executionId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /executionLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /taskResults/{resultId} {
+        allow get: if isValidId(userId) && isValidId(resultId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /browserSessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /browserActionLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /workspaceAuditLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /backgroundJobRuns/{runId} {
+        allow get: if isValidId(userId) && isValidId(runId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /proactiveBriefings/{briefingId} {
+        allow get: if isValidId(userId) && isValidId(briefingId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /knowledgeChunks/{chunkId} {
+        allow get: if isValidId(userId) && isValidId(chunkId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow write: if false;
+      }
+
+      match /researchReports/{reportId} {
+        allow get: if isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow delete: if isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+        allow create, update: if false;
+      }
+
+      match /datasetAnalyses/{analysisId} {
+        allow get: if isValidId(userId) && isValidId(analysisId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow delete: if isValidId(userId) && isValidId(analysisId) && (isOwner(userId) || isAdmin());
+        allow create, update: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // ORCHESTRATOR TASKS & APPROVAL REQUESTS (TERMINAL STATE LOCKING)
+      // -----------------------------------------------------------------------
+      match /orchestratorTasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(taskId) && isOwner(userId) &&
+          isValidOrchestratorTask(incoming()) &&
+          incoming().status in ['queued', 'planning'] &&
+          incoming().progressPercent == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(taskId) && (isOwner(userId) || isAdmin()) &&
+          isValidOrchestratorTask(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().objective == existing().objective &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              !(existing().status in ['completed', 'failed', 'cancelled']) &&
+              incoming().status in ['paused', 'cancelled'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+        allow delete: if false;
+      }
+
+      match /approvalRequests/{approvalId} {
+        allow get: if isValidId(userId) && isValidId(approvalId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if false;
+        allow update: if isValidId(userId) && isValidId(approvalId) && (isOwner(userId) || isAdmin()) &&
+          isValidApprovalRequest(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().taskId == existing().taskId &&
+          incoming().stepId == existing().stepId &&
+          incoming().createdAt == existing().createdAt &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              existing().status == 'pending' &&
+              incoming().status in ['approved', 'rejected'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'decisionNote', 'decidedAt'])
+            )
+          );
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // BROWSER MONITORS
+      // -----------------------------------------------------------------------
+      match /browserMonitors/{monitorId} {
+        allow get: if isValidId(userId) && isValidId(monitorId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(monitorId) && isOwner(userId) &&
+          isValidBrowserMonitor(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(monitorId) && (isOwner(userId) || isAdmin()) &&
+          isValidBrowserMonitor(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'url', 'selector', 'pollingEnabled', 'intervalSeconds', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(monitorId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // PROACTIVE JOBS, REMINDERS, WORKFLOWS, PUSH & NOTIFICATIONS
+      // -----------------------------------------------------------------------
+      match /backgroundJobs/{jobId} {
+        allow get: if isValidId(userId) && isValidId(jobId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(jobId) && isOwner(userId) &&
+          isValidBackgroundJob(incoming()) &&
+          !('lockedAt' in incoming()) &&
+          !('lockOwner' in incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(jobId) && (isOwner(userId) || isAdmin()) &&
+          isValidBackgroundJob(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              !(existing().status in ['completed', 'cancelled']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'status', 'permissionGranted', 'timezone', 'scheduleConfig', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(jobId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /smartReminders/{reminderId} {
+        allow get: if isValidId(userId) && isValidId(reminderId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(reminderId) && isOwner(userId) &&
+          isValidSmartReminder(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(reminderId) && (isOwner(userId) || isAdmin()) &&
+          isValidSmartReminder(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              !(existing().status in ['completed', 'cancelled']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'notes', 'dueAt', 'timezone', 'recurrence', 'status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(reminderId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /automationWorkflows/{workflowId} {
+        allow get: if isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(workflowId) && isOwner(userId) &&
+          isValidAutomationWorkflow(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin()) &&
+          isValidAutomationWorkflow(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'triggerType', 'triggerConfig', 'conditionType', 'conditionConfig', 'actionType', 'actionConfig', 'status', 'externalPermissionGranted', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /pushDeviceTokens/{tokenId} {
+        allow get: if isValidId(userId) && isValidId(tokenId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(tokenId) && isOwner(userId) &&
+          isValidPushDeviceToken(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(tokenId) && (isOwner(userId) || isAdmin()) &&
+          isValidPushDeviceToken(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['deviceLabel', 'token', 'isActive', 'lastUsedAt', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(tokenId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /userNotifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if false;
+        allow update: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin()) &&
+          isValidUserNotification(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            // Action: Mark notification read
+            incoming().diff(existing()).affectedKeys().hasOnly(['isRead']) ||
+            // Action: Decide pending notification approval (terminal once decided)
+            (
+              existing().requiresApproval == true &&
+              existing().approvalStatus == 'pending' &&
+              incoming().approvalStatus in ['approved', 'rejected'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'isRead'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // PERSONAL KNOWLEDGE VAULT (COLLECTIONS & DOCUMENTS)
+      // -----------------------------------------------------------------------
+      match /knowledgeCollections/{collectionId} {
+        allow get: if isValidId(userId) && isValidId(collectionId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(collectionId) && isOwner(userId) &&
+          isValidKnowledgeCollection(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(collectionId) && (isOwner(userId) || isAdmin()) &&
+          isValidKnowledgeCollection(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'color', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(collectionId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /knowledgeDocuments/{documentId} {
+        allow get: if isValidId(userId) && isValidId(documentId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(documentId) && isOwner(userId) &&
+          isValidKnowledgeDocument(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(documentId) && (isOwner(userId) || isAdmin()) &&
+          isValidKnowledgeDocument(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['collectionId', 'title', 'tags', 'retentionDays', 'expiresAt', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(documentId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // CROSS-DEVICE REGISTRY
+      // -----------------------------------------------------------------------
+      match /userDevices/{deviceId} {
+        allow get: if isValidId(userId) && isValidId(deviceId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(deviceId) && isOwner(userId) &&
+          isValidUserDevice(incoming()) &&
+          incoming().deviceId == deviceId &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(deviceId) && (isOwner(userId) || isAdmin()) &&
+          isValidUserDevice(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().deviceId == existing().deviceId &&
+          incoming().createdAt == existing().createdAt &&
+          parentUserExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              existing().status == 'active' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['deviceName', 'appVersion', 'status', 'lastSyncedVersion', 'lastActiveAt', 'revokedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(deviceId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // UNIVERSAL SEARCH HISTORY
+      // -----------------------------------------------------------------------
+      match /searchHistory/{searchId} {
+        allow get: if isValidId(userId) && isValidId(searchId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(searchId) && isOwner(userId) &&
+          isValidSearchHistoryItem(incoming()) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(searchId) && (isOwner(userId) || isAdmin());
+      }
+
+      // -----------------------------------------------------------------------
+      // PROMPT 11 PERSONAL AI OS MODULES
+      // -----------------------------------------------------------------------
+      match /digitalTwin/{twinId} {
+        allow get: if isValidId(userId) && isValidId(twinId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(twinId) && isOwner(userId) &&
+          isValidDigitalTwinProfile(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(twinId) && (isOwner(userId) || isAdmin()) &&
+          isValidDigitalTwinProfile(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(twinId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /missions/{missionId} {
+        allow get: if isValidId(userId) && isValidId(missionId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(missionId) && isOwner(userId) &&
+          isValidProjectMission(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(missionId) && (isOwner(userId) || isAdmin()) &&
+          isValidProjectMission(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(missionId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /meetings/{meetingId} {
+        allow get: if isValidId(userId) && isValidId(meetingId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(meetingId) && isOwner(userId) &&
+          isValidMeetingRecord(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(meetingId) && (isOwner(userId) || isAdmin()) &&
+          isValidMeetingRecord(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(meetingId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /financeEntries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          isValidFinanceEntry(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin()) &&
+          isValidFinanceEntry(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /financeBudgets/{budgetId} {
+        allow get: if isValidId(userId) && isValidId(budgetId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(budgetId) && isOwner(userId) &&
+          isValidFinanceBudget(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(budgetId) && (isOwner(userId) || isAdmin()) &&
+          isValidFinanceBudget(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(budgetId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /translations/{translationId} {
+        allow get: if isValidId(userId) && isValidId(translationId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(translationId) && isOwner(userId) &&
+          isValidTranslationRecord(incoming()) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(translationId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /lifeGoals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(goalId) && isOwner(userId) &&
+          isValidLifeGoal(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(goalId) && (isOwner(userId) || isAdmin()) &&
+          isValidLifeGoal(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(goalId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /habits/{habitId} {
+        allow get: if isValidId(userId) && isValidId(habitId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(habitId) && isOwner(userId) &&
+          isValidHabitItem(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(habitId) && (isOwner(userId) || isAdmin()) &&
+          isValidHabitItem(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(habitId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /creativeAssets/{assetId} {
+        allow get: if isValidId(userId) && isValidId(assetId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(assetId) && isOwner(userId) &&
+          isValidCreativeAsset(incoming()) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(assetId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /masterControlConfig/{configId} {
+        allow get: if isValidId(userId) && isValidId(configId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(configId) && isOwner(userId) &&
+          isValidMasterControlConfig(incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(configId) && (isOwner(userId) || isAdmin()) &&
+          isValidMasterControlConfig(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(configId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /masterControlVersions/{versionId} {
+        allow get: if isValidId(userId) && isValidId(versionId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(versionId) && isOwner(userId) &&
+          isValidMasterControlVersion(incoming()) &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(versionId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /customAgents/{agentSlug} {
+        allow get: if isValidId(userId) && isValidId(agentSlug) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(agentSlug) && isOwner(userId) &&
+          isValidCustomAgent(incoming()) &&
+          incoming().slug == agentSlug &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(agentSlug) && (isOwner(userId) || isAdmin()) &&
+          isValidCustomAgent(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().slug == existing().slug &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow delete: if isValidId(userId) && isValidId(agentSlug) && (isOwner(userId) || isAdmin());
+      }
+
+      match /knowledgeGraph/{graphId} {
+        allow get: if isValidId(userId) && isValidId(graphId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(graphId) && isOwner(userId) &&
+          isValidKnowledgeGraphRecord(incoming()) &&
+          incoming().id == graphId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(graphId) && (isOwner(userId) || isAdmin()) &&
+          isValidKnowledgeGraphRecord(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['graphJson', 'nodeCount', 'edgeCount', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(graphId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /visualWorkflows/{workflowId} {
+        allow get: if isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(workflowId) && isOwner(userId) &&
+          isValidVisualWorkflowRecord(incoming()) &&
+          incoming().id == workflowId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin()) &&
+          isValidVisualWorkflowRecord(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'enabled', 'workflowJson', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(workflowId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /commandHistory/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          isValidCommandHistoryEntry(incoming()) &&
+          incoming().id == entryId &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(entryId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /changeProposals/{proposalId} {
+        allow get: if isValidId(userId) && isValidId(proposalId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(proposalId) && isOwner(userId) &&
+          isValidChangeProposalRecord(incoming()) &&
+          incoming().id == proposalId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(proposalId) && (isOwner(userId) || isAdmin()) &&
+          isValidChangeProposalRecord(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'status', 'proposalJson', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(proposalId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /learningTracks/{trackId} {
+        allow get: if isValidId(userId) && isValidId(trackId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(trackId) && isOwner(userId) &&
+          isValidLearningTrackRecord(incoming()) &&
+          incoming().id == trackId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(trackId) && (isOwner(userId) || isAdmin()) &&
+          isValidLearningTrackRecord(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          parentUserExists(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['topic', 'level', 'masteryPercent', 'trackJson', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(trackId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /diagnosticReports/{reportId} {
+        allow get: if isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(reportId) && isOwner(userId) &&
+          isValidDiagnosticReportRecord(incoming()) &&
+          incoming().id == reportId &&
+          incoming().createdAt == request.time &&
+          parentUserExists(userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(reportId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

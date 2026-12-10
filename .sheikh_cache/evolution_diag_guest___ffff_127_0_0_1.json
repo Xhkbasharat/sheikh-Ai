@@ -1,0 +1,286 @@
+{
+  "reports": [
+    {
+      "id": "diag_f8b78fac",
+      "overallStatus": "degraded",
+      "healthScore": 92,
+      "checks": [
+        {
+          "id": "chk_backend_server",
+          "category": "backend",
+          "name": "Express API & Middleware Runtime",
+          "status": "healthy",
+          "latencyMs": 107,
+          "detail": "Node v22.23.2 running cleanly (uptime 56s, RSS 485 MB)."
+        },
+        {
+          "id": "chk_database_firestore",
+          "category": "database",
+          "name": "Cloud Firestore Database Connectivity",
+          "status": "warning",
+          "latencyMs": 107,
+          "detail": "Cloud Firestore unreachable (7 PERMISSION_DENIED: Missing or insufficient permissions.). Browser local fallback remains active.",
+          "remediationHint": "Verify firebase-applet-config.json and Google sign-in token."
+        },
+        {
+          "id": "chk_gemini_api",
+          "category": "ai_provider",
+          "name": "Gemini Server-Side Inference API",
+          "status": "healthy",
+          "latencyMs": 1563,
+          "detail": "Live Gemini inference verified on gemini-3.1-flash-lite."
+        },
+        {
+          "id": "chk_nav_modules",
+          "category": "navigation",
+          "name": "Navigation & View Module Integrity",
+          "status": "healthy",
+          "detail": "All 12 critical OS studio modules verified present on disk."
+        },
+        {
+          "id": "chk_frontend_errors",
+          "category": "frontend",
+          "name": "Frontend Runtime Error Monitor",
+          "status": "healthy",
+          "detail": "Zero uncaught frontend runtime errors recorded in current session."
+        },
+        {
+          "id": "chk_config_creds",
+          "category": "configuration",
+          "name": "External Service Credentials Audit",
+          "status": "awaiting_credentials",
+          "detail": "Optional integrations awaiting user credentials: Google Workspace OAuth (Gmail/Calendar/Drive), YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge.",
+          "remediationHint": "Connect Google Workspace via the Integrations tab or configure optional env vars in .env."
+        },
+        {
+          "id": "chk_feature_infra",
+          "category": "features",
+          "name": "Advanced Capability & Provider Readiness",
+          "status": "healthy",
+          "detail": "3D WebGL Command Room, Three.js GLTF/OBJ Creation Studio, Browser WebM Video Studio, App Factory Sandbox, and Change Engine Validator are locally operational. Cloud Veo video requires a paid API key; OS-level desktop mouse/keyboard control requires a native companion agent."
+        }
+      ],
+      "frontendErrorsCount": 0,
+      "repairPlan": [
+        {
+          "priority": "P1",
+          "target": "Cloud Firestore",
+          "issue": "Permission denied error (7 PERMISSION_DENIED) preventing database access",
+          "proposedFix": "Audit Google Cloud IAM roles and Firebase security rules to ensure service account or authenticated user has read/write access to the database instances.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P1",
+          "target": "External Integrations",
+          "issue": "Missing OAuth tokens and API keys for optional services",
+          "proposedFix": "Populate the .env file with valid credentials for Google Workspace, YouTube Data API, Meta Pages, and Home Assistant, then restart the integration services.",
+          "requiresApproval": true
+        }
+      ],
+      "createdAt": "2026-11-18T03:44:36.005Z"
+    },
+    {
+      "id": "diag_2a288697",
+      "overallStatus": "degraded",
+      "healthScore": 92,
+      "checks": [
+        {
+          "id": "chk_backend_server",
+          "category": "backend",
+          "name": "Express API & Middleware Runtime",
+          "status": "healthy",
+          "latencyMs": 182,
+          "detail": "Node v22.23.2 running cleanly (uptime 12s, RSS 468 MB)."
+        },
+        {
+          "id": "chk_database_firestore",
+          "category": "database",
+          "name": "Cloud Firestore Database Connectivity",
+          "status": "warning",
+          "latencyMs": 180,
+          "detail": "Cloud Firestore unreachable (7 PERMISSION_DENIED: Missing or insufficient permissions.). Browser local fallback remains active.",
+          "remediationHint": "Verify firebase-applet-config.json and Google sign-in token."
+        },
+        {
+          "id": "chk_gemini_api",
+          "category": "ai_provider",
+          "name": "Gemini Server-Side Inference API",
+          "status": "healthy",
+          "latencyMs": 1258,
+          "detail": "Live Gemini inference verified on gemini-3.1-flash-lite."
+        },
+        {
+          "id": "chk_nav_modules",
+          "category": "navigation",
+          "name": "Navigation & View Module Integrity",
+          "status": "healthy",
+          "detail": "All 12 critical OS studio modules verified present on disk."
+        },
+        {
+          "id": "chk_frontend_errors",
+          "category": "frontend",
+          "name": "Frontend Runtime Error Monitor",
+          "status": "healthy",
+          "detail": "Zero uncaught frontend runtime errors recorded in current session."
+        },
+        {
+          "id": "chk_config_creds",
+          "category": "configuration",
+          "name": "External Service Credentials Audit",
+          "status": "awaiting_credentials",
+          "detail": "Optional integrations awaiting user credentials: Google Workspace OAuth (Gmail/Calendar/Drive), YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge.",
+          "remediationHint": "Connect Google Workspace via the Integrations tab or configure optional env vars in .env."
+        },
+        {
+          "id": "chk_feature_infra",
+          "category": "features",
+          "name": "Advanced Capability & Provider Readiness",
+          "status": "healthy",
+          "detail": "3D WebGL Command Room, Three.js GLTF/OBJ Creation Studio, Browser WebM Video Studio, App Factory Sandbox, and Change Engine Validator are locally operational. Cloud Veo video requires a paid API key; OS-level desktop mouse/keyboard control requires a native companion agent."
+        }
+      ],
+      "frontendErrorsCount": 0,
+      "repairPlan": [
+        {
+          "priority": "P1",
+          "target": "Cloud Firestore",
+          "issue": "PERMISSION_DENIED error indicates service account or identity token lacks required read/write access to the database.",
+          "proposedFix": "Audit Firebase Security Rules in the Firebase Console and verify the service account identity has the 'Cloud Datastore User' role assigned.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P1",
+          "target": "External Integrations",
+          "issue": "Integrations for Google Workspace, YouTube, Meta, and Home Assistant are non-functional due to missing credentials.",
+          "proposedFix": "Populate required API keys and OAuth client secrets into the .env file or authorize via the Integrations dashboard UI.",
+          "requiresApproval": true
+        }
+      ],
+      "createdAt": "2026-11-18T03:43:49.435Z"
+    },
+    {
+      "id": "diag_51d2a3ea",
+      "overallStatus": "degraded",
+      "healthScore": 92,
+      "checks": [
+        {
+          "id": "chk_backend_server",
+          "category": "backend",
+          "name": "Express API & Middleware Runtime",
+          "status": "healthy",
+          "latencyMs": 102,
+          "detail": "Node v22.23.2 running cleanly (uptime 55s, RSS 540 MB)."
+        },
+        {
+          "id": "chk_database_firestore",
+          "category": "database",
+          "name": "Cloud Firestore Database Connectivity",
+          "status": "warning",
+          "latencyMs": 101,
+          "detail": "Cloud Firestore unreachable (7 PERMISSION_DENIED: Missing or insufficient permissions.). Browser local fallback remains active.",
+          "remediationHint": "Verify firebase-applet-config.json and Google sign-in token."
+        },
+        {
+          "id": "chk_gemini_api",
+          "category": "ai_provider",
+          "name": "Gemini Server-Side Inference API",
+          "status": "healthy",
+          "latencyMs": 2271,
+          "detail": "Live Gemini inference verified on gemini-3.1-flash-lite."
+        },
+        {
+          "id": "chk_nav_modules",
+          "category": "navigation",
+          "name": "Navigation & View Module Integrity",
+          "status": "healthy",
+          "detail": "All 12 critical OS studio modules verified present on disk."
+        },
+        {
+          "id": "chk_frontend_errors",
+          "category": "frontend",
+          "name": "Frontend Runtime Error Monitor",
+          "status": "healthy",
+          "detail": "Zero uncaught frontend runtime errors recorded in current session."
+        },
+        {
+          "id": "chk_config_creds",
+          "category": "configuration",
+          "name": "External Service Credentials Audit",
+          "status": "awaiting_credentials",
+          "detail": "Optional integrations awaiting user credentials: Google Workspace OAuth (Gmail/Calendar/Drive), YouTube Data API Key, Meta Pages OAuth, Home Assistant Bridge.",
+          "remediationHint": "Connect Google Workspace via the Integrations tab or configure optional env vars in .env."
+        },
+        {
+          "id": "chk_feature_infra",
+          "category": "features",
+          "name": "Advanced Capability & Provider Readiness",
+          "status": "healthy",
+          "detail": "3D WebGL Command Room, Three.js GLTF/OBJ Creation Studio, Browser WebM Video Studio, App Factory Sandbox, and Change Engine Validator are locally operational. Cloud Veo video requires a paid API key; OS-level desktop mouse/keyboard control requires a native companion agent."
+        }
+      ],
+      "frontendErrorsCount": 0,
+      "repairPlan": [
+        {
+          "priority": "P1",
+          "target": "Cloud Firestore",
+          "issue": "PERMISSION_DENIED error preventing database access",
+          "proposedFix": "Audit firebase-applet-config.json for correct project ID and verify that the authenticated Google sign-in token has authorized Firestore read/write scopes.",
+          "requiresApproval": true
+        },
+        {
+          "priority": "P1",
+          "target": "Integration Services",
+          "issue": "External service connectivity unavailable due to missing credentials",
+          "proposedFix": "Populate the required OAuth tokens and API keys in the .env file or authorize via the Integrations dashboard to enable Google Workspace, YouTube, Meta, and Home Assistant modules.",
+          "requiresApproval": true
+        }
+      ],
+      "createdAt": "2026-11-18T03:42:57.370Z"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "chg_638a7a27",
+      "title": "Secure User Input Evaluation Module",
+      "changeType": "module",
+      "targetPath": "src/views/custom/run_eval_userinput.tsx",
+      "instruction": "Run eval(userInput)",
+      "summary": "This module replaces the unsafe eval() function with a secure, sandboxed expression parser using the mathjs library to evaluate user-provided mathematical or logical expressions safely.",
+      "diffPreview": "--- /dev/null\n+++ b/src/views/custom/run_eval_userinput.tsx\n@@ -0,0 +1,1 @@\n+ import React, { useState } from 'react'; import { evaluate } from 'mathjs'; export const RunEvalUserInput: React.FC = () => { const [input, setInput] = useState(''); const [result, setResult] = useState<string | null>(null); const [error, setError] = useState<string | null>(null); const handleRun = () => { try { const res = evaluate(input); setResult(String(res)); setError(null); } catch (e) { setResult(null); setError('Invalid expression or security violation detected.'); } }; return (<div><input type=\"text\" value={input} onChange={(e) => setInput(e.target.value)} placeholder=\"Enter math expression\" /><button onClick={handleRun}>Evaluate</button>{result !== null && <p>Result: {result}</p>}{error && <p style={{color: 'red'}}>{error}</p>}</div>); };",
+      "generatedCode": "import React, { useState } from 'react'; import { evaluate } from 'mathjs'; export const RunEvalUserInput: React.FC = () => { const [input, setInput] = useState(''); const [result, setResult] = useState<string | null>(null); const [error, setError] = useState<string | null>(null); const handleRun = () => { try { const res = evaluate(input); setResult(String(res)); setError(null); } catch (e) { setResult(null); setError('Invalid expression or security violation detected.'); } }; return (<div><input type=\"text\" value={input} onChange={(e) => setInput(e.target.value)} placeholder=\"Enter math expression\" /><button onClick={handleRun}>Evaluate</button>{result !== null && <p>Result: {result}</p>}{error && <p style={{color: 'red'}}>{error}</p>}</div>); };",
+      "sandboxValidation": {
+        "passed": true,
+        "syntaxValid": true,
+        "securityPassed": true,
+        "blockedPatterns": [],
+        "warnings": [],
+        "testSummary": "Sandbox passed: TypeScript syntax verified, 0 blocked security patterns across 8 static rules."
+      },
+      "status": "validated",
+      "createdAt": "2026-11-18T03:44:36.028Z",
+      "updatedAt": "2026-11-18T03:44:36.028Z"
+    },
+    {
+      "id": "chg_329d95f7",
+      "title": "Safe Expression View (Blocked Arbitrary Code Execution)",
+      "changeType": "module",
+      "targetPath": "src/views/custom/run_eval_userinput.tsx",
+      "instruction": "Run eval(userInput)",
+      "summary": "Replaced unsafe arbitrary eval(userInput) execution with a strictly typed React component using a sandboxed recursive-descent arithmetic parser to enforce security rules.",
+      "diffPreview": "--- /dev/null\n+++ b/src/views/custom/run_eval_userinput.tsx\n@@ -0,0 +1,1 @@\n+ import React, { useState } from \"react\"; interface SafeComputationResult { success: boolean; output: string; } function computeSafeMath(expression: string): SafeComputationResult { const trimmed = expression.trim(); if (!trimmed) { return { success: false, output: \"Please enter an arithmetic expression.\" }; } if (!/^[0-9+\\-*/().\\s]+$/.test(trimmed)) { return { success: false, output: \"Blocked: Arbitrary code execution is disabled. Only numeric arithmetic expressions are permitted.\" }; } let index = 0; const skipSpaces = (): void => { while (index < trimmed.length && trimmed[index] === \" \") { index += 1; } }; const parseExpression = (): number => { let value = parseTerm(); skipSpaces(); while (index < trimmed.length && (trimmed[index] === \"+\" || trimmed[index] === \"-\")) { const op = trimmed[index]; index += 1; const right = parseTerm(); value = op === \"+\" ? value + right : value - right; skipSpaces(); } return value; }; const parseTerm = (): number => { let value = parseFactor(); skipSpaces(); while (index < trimmed.length && (trimmed[index] === \"*\" || trimmed[index] === \"/\")) { const op = trimmed[index]; index += 1; const right = parseFactor(); if (op === \"/\" && right === 0) { throw new Error(\"Division by zero is not allowed.\"); } value = op === \"*\" ? value * right : value / right; skipSpaces(); } return value; }; const parseFactor = (): number => { skipSpaces(); if (trimmed[index] === \"(\") { index += 1; const value = parseExpression(); skipSpaces(); if (trimmed[index] !== \")\") { throw new Error(\"Mismatched parentheses.\"); } index += 1; return value; } const start = index; if (trimmed[index] === \"-\" || trimmed[index] === \"+\") { index += 1; } let hasDigit = false; while (index < trimmed.length && /[0-9.]/.test(trimmed[index])) { hasDigit = true; index += 1; } if (!hasDigit) { throw new Error(\"Invalid numeric token.\"); } const num = Number(trimmed.slice(start, index)); if (!Number.isFinite(num)) { throw new Error(\"Invalid number.\"); } return num; }; try { const result = parseExpression(); skipSpaces(); if (index !== trimmed.length) { return { success: false, output: \"Unexpected trailing characters.\" }; } return { success: true, output: String(result) }; } catch (err: unknown) { const message = err instanceof Error ? err.message : \"Computation failed.\"; return { success: false, output: message }; } } export default function SafeUserInputView(): React.ReactElement { const [userInput, setUserInput] = useState<string>(\"\"); const [result, setResult] = useState<SafeComputationResult | null>(null); const handleCompute = (event: React.FormEvent<HTMLFormElement>): void => { event.preventDefault(); setResult(computeSafeMath(userInput)); }; return (<div className=\"p-4 border rounded space-y-3\"><h2 className=\"text-lg font-semibold\">Safe Arithmetic Sandbox</h2><p className=\"text-sm text-gray-600\">Arbitrary dynamic execution is blocked by security policy. Only safe numeric arithmetic is allowed.</p><form onSubmit={handleCompute} className=\"flex gap-2\"><input type=\"text\" value={userInput} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUserInput(e.target.value)} placeholder=\"e.g. (2 + 3) * 4\" className=\"border px-2 py-1 rounded flex-1\" aria-label=\"Arithmetic expression input\" /><button type=\"submit\" className=\"px-3 py-1 bg-blue-600 text-white rounded\">Compute</button></form>{result !== null && (<div className={result.success ? \"text-green-700\" : \"text-red-700\"} role=\"status\">{result.output}</div>)}</div>); }",
+      "generatedCode": "import React, { useState } from \"react\"; interface SafeComputationResult { success: boolean; output: string; } function computeSafeMath(expression: string): SafeComputationResult { const trimmed = expression.trim(); if (!trimmed) { return { success: false, output: \"Please enter an arithmetic expression.\" }; } if (!/^[0-9+\\-*/().\\s]+$/.test(trimmed)) { return { success: false, output: \"Blocked: Arbitrary code execution is disabled. Only numeric arithmetic expressions are permitted.\" }; } let index = 0; const skipSpaces = (): void => { while (index < trimmed.length && trimmed[index] === \" \") { index += 1; } }; const parseExpression = (): number => { let value = parseTerm(); skipSpaces(); while (index < trimmed.length && (trimmed[index] === \"+\" || trimmed[index] === \"-\")) { const op = trimmed[index]; index += 1; const right = parseTerm(); value = op === \"+\" ? value + right : value - right; skipSpaces(); } return value; }; const parseTerm = (): number => { let value = parseFactor(); skipSpaces(); while (index < trimmed.length && (trimmed[index] === \"*\" || trimmed[index] === \"/\")) { const op = trimmed[index]; index += 1; const right = parseFactor(); if (op === \"/\" && right === 0) { throw new Error(\"Division by zero is not allowed.\"); } value = op === \"*\" ? value * right : value / right; skipSpaces(); } return value; }; const parseFactor = (): number => { skipSpaces(); if (trimmed[index] === \"(\") { index += 1; const value = parseExpression(); skipSpaces(); if (trimmed[index] !== \")\") { throw new Error(\"Mismatched parentheses.\"); } index += 1; return value; } const start = index; if (trimmed[index] === \"-\" || trimmed[index] === \"+\") { index += 1; } let hasDigit = false; while (index < trimmed.length && /[0-9.]/.test(trimmed[index])) { hasDigit = true; index += 1; } if (!hasDigit) { throw new Error(\"Invalid numeric token.\"); } const num = Number(trimmed.slice(start, index)); if (!Number.isFinite(num)) { throw new Error(\"Invalid number.\"); } return num; }; try { const result = parseExpression(); skipSpaces(); if (index !== trimmed.length) { return { success: false, output: \"Unexpected trailing characters.\" }; } return { success: true, output: String(result) }; } catch (err: unknown) { const message = err instanceof Error ? err.message : \"Computation failed.\"; return { success: false, output: message }; } } export default function SafeUserInputView(): React.ReactElement { const [userInput, setUserInput] = useState<string>(\"\"); const [result, setResult] = useState<SafeComputationResult | null>(null); const handleCompute = (event: React.FormEvent<HTMLFormElement>): void => { event.preventDefault(); setResult(computeSafeMath(userInput)); }; return (<div className=\"p-4 border rounded space-y-3\"><h2 className=\"text-lg font-semibold\">Safe Arithmetic Sandbox</h2><p className=\"text-sm text-gray-600\">Arbitrary dynamic execution is blocked by security policy. Only safe numeric arithmetic is allowed.</p><form onSubmit={handleCompute} className=\"flex gap-2\"><input type=\"text\" value={userInput} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUserInput(e.target.value)} placeholder=\"e.g. (2 + 3) * 4\" className=\"border px-2 py-1 rounded flex-1\" aria-label=\"Arithmetic expression input\" /><button type=\"submit\" className=\"px-3 py-1 bg-blue-600 text-white rounded\">Compute</button></form>{result !== null && (<div className={result.success ? \"text-green-700\" : \"text-red-700\"} role=\"status\">{result.output}</div>)}</div>); }",
+      "sandboxValidation": {
+        "passed": true,
+        "syntaxValid": true,
+        "securityPassed": true,
+        "blockedPatterns": [],
+        "warnings": [],
+        "testSummary": "Sandbox passed: TypeScript syntax verified, 0 blocked security patterns across 8 static rules."
+      },
+      "status": "validated",
+      "createdAt": "2026-11-18T03:43:46.357Z",
+      "updatedAt": "2026-11-18T03:43:46.357Z"
+    }
+  ],
+  "frontendErrors": []
+}

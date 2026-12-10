@@ -1,0 +1,2263 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated SHEIKH AI operator profile and memory governance preferences.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric operator identifier for API compatibility."
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 320,
+          "description": "Operator email address (PII, owner/admin readable only)."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional display name."
+        },
+        "memoryEnabled": {
+          "type": "boolean",
+          "description": "Master toggle for persistent memory storage."
+        },
+        "autoExtractEnabled": {
+          "type": "boolean",
+          "description": "Automatic memory extraction toggle."
+        },
+        "autoSummarizeEnabled": {
+          "type": "boolean",
+          "description": "Automatic episodic conversation summarization toggle."
+        },
+        "retentionDays": {
+          "type": "integer",
+          "description": "Data retention policy in days (1 to 3650)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp."
+        }
+      },
+      "required": ["id", "uid", "email", "memoryEnabled", "autoExtractEnabled", "autoSummarizeEnabled", "retentionDays", "createdAt", "updatedAt"]
+    },
+    "AgentDefinition": {
+      "title": "AgentDefinition",
+      "description": "System-managed catalog definition for an orchestrator specialist agent.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique agent slug."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Agent role summary."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Functional category."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Detailed agent description."
+        },
+        "allowedTools": {
+          "type": "array",
+          "description": "Bounded list of allowed tool names (strings, max 50 items)."
+        },
+        "defaultPermissionMode": {
+          "type": "string",
+          "enum": ["autonomous", "approval", "observe"],
+          "description": "Default permission mode."
+        },
+        "maxSteps": {
+          "type": "integer",
+          "description": "Default max steps per task."
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "description": "Default step timeout in milliseconds."
+        }
+      },
+      "required": ["slug", "name", "role", "category", "description", "defaultPermissionMode", "maxSteps", "timeoutMs"]
+    },
+    "ToolDefinition": {
+      "title": "ToolDefinition",
+      "description": "System-managed catalog entry for a registered orchestrator tool.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique tool identifier."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Tool category."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Tool capability summary."
+        },
+        "requiresApproval": {
+          "type": "boolean",
+          "description": "Whether tool execution requires human-in-the-loop approval."
+        },
+        "isMutating": {
+          "type": "boolean",
+          "description": "Whether tool mutates external or persistent state."
+        },
+        "defaultTimeoutMs": {
+          "type": "integer",
+          "description": "Default execution timeout in milliseconds."
+        }
+      },
+      "required": ["name", "category", "description", "requiresApproval", "isMutating", "defaultTimeoutMs"]
+    },
+    "AgentConfig": {
+      "title": "AgentConfig",
+      "description": "Per-user specialist agent configuration and mission telemetry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric configuration ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase UID."
+        },
+        "agentSlug": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Agent slug."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether agent is active."
+        },
+        "permissionMode": {
+          "type": "string",
+          "enum": ["autonomous", "approval", "observe"],
+          "description": "Execution permission mode."
+        },
+        "allowedTools": {
+          "type": "array",
+          "description": "Allowlist of tool names (strings, max 50 items)."
+        },
+        "customInstructions": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "User-supplied instructions."
+        },
+        "maxSteps": {
+          "type": "integer",
+          "description": "Max steps allowed per task."
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "description": "Step timeout override in ms."
+        },
+        "missionsCount": {
+          "type": "integer",
+          "description": "System-updated total missions run."
+        },
+        "successCount": {
+          "type": "integer",
+          "description": "System-updated successful missions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "agentSlug", "enabled", "permissionMode", "maxSteps", "timeoutMs", "createdAt", "updatedAt"]
+    },
+    "WorkspaceConnection": {
+      "title": "WorkspaceConnection",
+      "description": "Operator Google Workspace OAuth connection metadata (no client secrets stored).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric record ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "service": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Connected Google Workspace service key."
+        },
+        "accountEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 320,
+          "description": "Authorized Google account email."
+        },
+        "scopes": {
+          "type": "array",
+          "description": "Granted OAuth scopes (strings, max 30 items)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["connected", "disconnected", "expired"],
+          "description": "Connection status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "service", "status", "createdAt", "updatedAt"]
+    },
+    "ProactivePreferences": {
+      "title": "ProactivePreferences",
+      "description": "Proactive scheduler, quiet-hours, timezone, and briefing delivery settings.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric record ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "IANA timezone name."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Preferred briefing language."
+        },
+        "briefingsEnabled": {
+          "type": "boolean",
+          "description": "Enable scheduled briefings."
+        },
+        "quietHoursEnabled": {
+          "type": "boolean",
+          "description": "Respect quiet hours."
+        },
+        "quietHoursStart": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "HH:mm start time."
+        },
+        "quietHoursEnd": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "HH:mm end time."
+        },
+        "pushEnabled": {
+          "type": "boolean",
+          "description": "Push notification preference."
+        },
+        "inAppEnabled": {
+          "type": "boolean",
+          "description": "In-app notification preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "timezone", "preferredLanguage", "briefingsEnabled", "quietHoursEnabled", "pushEnabled", "inAppEnabled", "createdAt", "updatedAt"]
+    },
+    "SyncedUserState": {
+      "title": "SyncedUserState",
+      "description": "Cross-device state synchronization document for theme, quick prompts, and active mode.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric state record ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "syncVersion": {
+          "type": "integer",
+          "description": "Monotonic sync version number."
+        },
+        "stateJson": {
+          "type": "object",
+          "description": "Map storing activeTab, activeMode, theme, quickPrompts, updatedAtClient."
+        },
+        "lastSyncedByDeviceId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Device identifier that performed the latest sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "syncVersion", "stateJson", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Encrypted or plaintext Memory Vault entry with optional 768-dim semantic embedding.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric memory ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Memory category (identity, preferences, projects, relationships, facts, etc.)."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Memory text or AES-256-GCM encrypted payload."
+        },
+        "contentHash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "SHA-256 hash of normalized content for deduplication."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Extraction source (manual, chat, voice, etc.)."
+        },
+        "sensitivityLevel": {
+          "type": "string",
+          "enum": ["standard", "sensitive", "restricted"],
+          "description": "Sensitivity classification."
+        },
+        "isEncrypted": {
+          "type": "boolean",
+          "description": "Whether content is AES-256-GCM encrypted."
+        },
+        "confidence": {
+          "type": "number",
+          "description": "Confidence score (0 to 1)."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether pinned to active context."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived", "deleted"],
+          "description": "Lifecycle state."
+        },
+        "embedding": {
+          "type": "array",
+          "description": "System-computed 768-dimension float vector (optional, max 768 floats)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "category", "content", "contentHash", "source", "sensitivityLevel", "isEncrypted", "pinned", "status", "createdAt", "updatedAt"]
+    },
+    "ConversationSummary": {
+      "title": "ConversationSummary",
+      "description": "Episodic conversation summary with optional 768-dim vector embedding.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric summary ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "sessionId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Conversation session ID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Summary headline."
+        },
+        "summaryText": {
+          "type": "string",
+          "maxLength": 12000,
+          "description": "Concise narrative summary."
+        },
+        "keyTopics": {
+          "type": "array",
+          "description": "Bounded list of topic strings (max 20)."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Summarized turn count."
+        },
+        "embedding": {
+          "type": "array",
+          "description": "System-computed 768-dim float embedding."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "sessionId", "title", "summaryText", "messageCount", "createdAt"]
+    },
+    "MemoryTask": {
+      "title": "MemoryTask",
+      "description": "Persistent user task, deadline, or follow-up item tracked in Memory Vault.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric task ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Task title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Task description."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "completed", "cancelled"],
+          "description": "Task lifecycle state."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "urgent"],
+          "description": "Priority level."
+        },
+        "deadline": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional ISO or human-readable deadline."
+        },
+        "followUpInstruction": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Follow-up prompt for proactive checks."
+        },
+        "embedding": {
+          "type": "array",
+          "description": "System-computed 768-dim float vector."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "title", "status", "priority", "createdAt", "updatedAt"]
+    },
+    "MemoryAuditLog": {
+      "title": "MemoryAuditLog",
+      "description": "System-written immutable security audit record for Memory Vault access and mutations.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric audit ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Action name."
+        },
+        "memoryId": {
+          "type": "integer",
+          "description": "Optional affected memory ID."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Audit details."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "action", "createdAt"]
+    },
+    "OrchestratorTask": {
+      "title": "OrchestratorTask",
+      "description": "Multi-agent orchestrated mission record with checkpoint state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric task ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "objective": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Operator mission objective."
+        },
+        "executionMode": {
+          "type": "string",
+          "enum": ["autonomous", "approval", "observe"],
+          "description": "Task execution mode."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "planning", "running", "awaiting_approval", "paused", "completed", "failed", "cancelled"],
+          "description": "Mission status."
+        },
+        "assignedAgents": {
+          "type": "array",
+          "description": "Bounded list of agent slugs (max 15)."
+        },
+        "currentStepIndex": {
+          "type": "integer",
+          "description": "Index of active step."
+        },
+        "totalSteps": {
+          "type": "integer",
+          "description": "Total planned steps."
+        },
+        "progressPercent": {
+          "type": "integer",
+          "description": "Completion percentage (0 to 100)."
+        },
+        "finalSummary": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Verified executive summary upon completion."
+        },
+        "errorMessage": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Error summary if failed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "objective", "executionMode", "status", "currentStepIndex", "totalSteps", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "OrchestratorTaskStep": {
+      "title": "OrchestratorTaskStep",
+      "description": "Individual specialist execution step belonging to an orchestrator task.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric step ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "taskId": {
+          "type": "integer",
+          "description": "Parent orchestrator task ID."
+        },
+        "stepIndex": {
+          "type": "integer",
+          "description": "Zero-based step index."
+        },
+        "agentSlug": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Executing specialist agent slug."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Step title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Step instructions."
+        },
+        "toolName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Target registered tool name."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "running", "awaiting_approval", "completed", "failed", "skipped", "cancelled"],
+          "description": "Step status."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["unverified", "verified", "failed"],
+          "description": "Verification status."
+        },
+        "requiresApproval": {
+          "type": "boolean",
+          "description": "Requires operator sign-off."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "taskId", "stepIndex", "agentSlug", "title", "toolName", "status", "verificationStatus", "requiresApproval", "createdAt"]
+    },
+    "ToolExecution": {
+      "title": "ToolExecution",
+      "description": "Idempotent record of a tool invocation during an orchestrator mission.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric execution ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "taskId": {
+          "type": "integer",
+          "description": "Parent task ID."
+        },
+        "stepId": {
+          "type": "integer",
+          "description": "Parent step ID."
+        },
+        "toolName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Invoked tool name."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Deduplication idempotency key."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["running", "completed", "failed"],
+          "description": "Execution outcome."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Verified output flag."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Duration in milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "taskId", "stepId", "toolName", "idempotencyKey", "status", "verified", "createdAt"]
+    },
+    "ApprovalRequest": {
+      "title": "ApprovalRequest",
+      "description": "Human-in-the-loop approval gate for sensitive or mutating agent actions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric approval request ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "taskId": {
+          "type": "integer",
+          "description": "Related task ID."
+        },
+        "stepId": {
+          "type": "integer",
+          "description": "Related step ID."
+        },
+        "agentSlug": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Requesting agent."
+        },
+        "toolName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Tool requiring approval."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Human-readable action summary."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Decision state."
+        },
+        "decisionNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional operator decision note."
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of operator decision."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "taskId", "stepId", "agentSlug", "toolName", "summary", "status", "createdAt"]
+    },
+    "ExecutionLog": {
+      "title": "ExecutionLog",
+      "description": "Structured real-time execution log emitted by the orchestrator worker.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric log ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "taskId": {
+          "type": "integer",
+          "description": "Parent task ID."
+        },
+        "agentSlug": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Emitting agent slug."
+        },
+        "level": {
+          "type": "string",
+          "enum": ["info", "warn", "error", "verify", "coord"],
+          "description": "Log severity/type."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Log message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "taskId", "agentSlug", "level", "message", "createdAt"]
+    },
+    "TaskResult": {
+      "title": "TaskResult",
+      "description": "Final verified executive artifact generated upon mission completion.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric result ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "taskId": {
+          "type": "integer",
+          "description": "Parent task ID."
+        },
+        "executiveSummary": {
+          "type": "string",
+          "maxLength": 30000,
+          "description": "Verified executive summary."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "partial", "failed"],
+          "description": "Overall verification outcome."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "taskId", "executiveSummary", "verificationStatus", "createdAt"]
+    },
+    "BrowserSession": {
+      "title": "BrowserSession",
+      "description": "Managed Playwright / HTTP browser inspection session state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric session ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Page title."
+        },
+        "currentUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Current URL."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "closed"],
+          "description": "Session status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "status", "createdAt", "updatedAt"]
+    },
+    "BrowserActionLog": {
+      "title": "BrowserActionLog",
+      "description": "Audit log for browser automation navigation, extraction, and gated interactions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric log ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "sessionId": {
+          "type": "integer",
+          "description": "Parent browser session ID."
+        },
+        "actionType": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Action type (navigate, click, extract, screenshot, etc.)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "blocked", "failed"],
+          "description": "Action outcome."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "sessionId", "actionType", "status", "createdAt"]
+    },
+    "BrowserMonitor": {
+      "title": "BrowserMonitor",
+      "description": "Scheduled public URL SHA-256 content monitor.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric monitor ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Monitor name."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Monitored public URL."
+        },
+        "pollingEnabled": {
+          "type": "boolean",
+          "description": "Whether background polling is active."
+        },
+        "lastHash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Latest SHA-256 DOM content hash."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "name", "url", "pollingEnabled", "createdAt", "updatedAt"]
+    },
+    "WorkspaceAuditLog": {
+      "title": "WorkspaceAuditLog",
+      "description": "Audit log for Google Workspace actions, proactive events, and cross-device sync operations.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric audit ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "service": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Service name (gmail, calendar, drive, proactive, sync, security)."
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Performed action."
+        },
+        "targetSummary": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Target summary."
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Execution status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "service", "action", "status", "createdAt"]
+    },
+    "BackgroundJob": {
+      "title": "BackgroundJob",
+      "description": "Persistent scheduled background job managed by proactiveEngine.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric job ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Job title."
+        },
+        "jobType": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Job category."
+        },
+        "scheduleType": {
+          "type": "string",
+          "enum": ["once", "interval", "daily", "weekly", "cron"],
+          "description": "Schedule cadence."
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Execution timezone."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "completed", "failed", "cancelled"],
+          "description": "Job status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "title", "jobType", "scheduleType", "timezone", "status", "createdAt", "updatedAt"]
+    },
+    "BackgroundJobRun": {
+      "title": "BackgroundJobRun",
+      "description": "Execution history record for a background job run.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric run ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "jobId": {
+          "type": "integer",
+          "description": "Parent background job ID."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Unique slot key."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["running", "completed", "retrying", "failed"],
+          "description": "Run state."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start timestamp."
+        }
+      },
+      "required": ["id", "uid", "jobId", "idempotencyKey", "status", "startedAt"]
+    },
+    "SmartReminder": {
+      "title": "SmartReminder",
+      "description": "Natural-language parsed proactive reminder bound to a scheduled job.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric reminder ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Reminder title."
+        },
+        "recurrence": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Recurrence mode."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "completed", "cancelled"],
+          "description": "Reminder status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "title", "recurrence", "status", "createdAt", "updatedAt"]
+    },
+    "AutomationWorkflow": {
+      "title": "AutomationWorkflow",
+      "description": "Event-driven or scheduled automation workflow rule.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric workflow ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Workflow name."
+        },
+        "triggerType": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Trigger type."
+        },
+        "actionType": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Action type."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused"],
+          "description": "Workflow status."
+        },
+        "externalPermissionGranted": {
+          "type": "boolean",
+          "description": "Explicit operator grant for external actions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "name", "triggerType", "actionType", "status", "externalPermissionGranted", "createdAt", "updatedAt"]
+    },
+    "ProactiveBriefing": {
+      "title": "ProactiveBriefing",
+      "description": "Generated morning, evening, or weekly executive briefing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric briefing ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "briefingType": {
+          "type": "string",
+          "enum": ["morning", "evening", "weekly"],
+          "description": "Briefing type."
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Language code or name."
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Timezone."
+        },
+        "summaryMarkdown": {
+          "type": "string",
+          "maxLength": 30000,
+          "description": "Markdown briefing content."
+        },
+        "verifiedSourcesCount": {
+          "type": "integer",
+          "description": "Number of verified data points included."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "briefingType", "language", "timezone", "summaryMarkdown", "verifiedSourcesCount", "createdAt"]
+    },
+    "PushDeviceToken": {
+      "title": "PushDeviceToken",
+      "description": "Registered FCM Web/Android push delivery token.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric token record ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["web", "android", "desktop"],
+          "description": "Client platform."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Friendly device name."
+        },
+        "token": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "FCM registration token."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Active delivery flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "platform", "deviceLabel", "token", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app and push notification record with optional approval gate.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric notification ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Notification category."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Notification headline."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Notification body."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["info", "success", "warning", "error"],
+          "description": "Visual severity."
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Read status."
+        },
+        "requiresApproval": {
+          "type": "boolean",
+          "description": "Requires operator sign-off."
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Approval decision."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "category", "title", "message", "severity", "isRead", "requiresApproval", "createdAt"]
+    },
+    "KnowledgeCollection": {
+      "title": "KnowledgeCollection",
+      "description": "Folder or thematic collection within the Personal Knowledge Vault.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric collection ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Collection name."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Collection description."
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Accent badge color."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "name", "color", "createdAt", "updatedAt"]
+    },
+    "KnowledgeDocument": {
+      "title": "KnowledgeDocument",
+      "description": "Ingested Knowledge Vault document metadata and extracted preview text.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric document ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Document title."
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Original filename."
+        },
+        "fileType": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "File extension or MIME category."
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "File size in bytes."
+        },
+        "sha256Hash": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "File content hash for deduplication."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing", "indexed", "failed"],
+          "description": "Indexing pipeline status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Update timestamp."
+        }
+      },
+      "required": ["id", "uid", "title", "fileName", "fileType", "fileSizeBytes", "sha256Hash", "status", "createdAt", "updatedAt"]
+    },
+    "KnowledgeChunk": {
+      "title": "KnowledgeChunk",
+      "description": "Page/section-attributed document chunk with 768-dim vector embedding.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric chunk ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "documentId": {
+          "type": "integer",
+          "description": "Parent KnowledgeDocument ID."
+        },
+        "chunkIndex": {
+          "type": "integer",
+          "description": "Zero-based chunk order."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 16000,
+          "description": "Extracted chunk text."
+        },
+        "embedding": {
+          "type": "array",
+          "description": "System-computed 768-dimension float vector."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "documentId", "chunkIndex", "content", "createdAt"]
+    },
+    "ResearchReport": {
+      "title": "ResearchReport",
+      "description": "Multi-source grounded research report with verifiable citations.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric report ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Research topic."
+        },
+        "executiveSummary": {
+          "type": "string",
+          "maxLength": 30000,
+          "description": "Grounded summary narrative."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "topic", "executiveSummary", "createdAt"]
+    },
+    "DatasetAnalysis": {
+      "title": "DatasetAnalysis",
+      "description": "Uploaded CSV/JSON/TSV dataset statistical analysis report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric analysis ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Analysis title."
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Dataset filename."
+        },
+        "rowCount": {
+          "type": "integer",
+          "description": "Parsed row count."
+        },
+        "columnCount": {
+          "type": "integer",
+          "description": "Parsed column count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["id", "uid", "title", "fileName", "rowCount", "columnCount", "createdAt"]
+    },
+    "UserDevice": {
+      "title": "UserDevice",
+      "description": "Registered Android, Web, or Desktop companion device session.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric device record ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "deviceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Client device identifier."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["web", "android", "desktop"],
+          "description": "Device platform."
+        },
+        "deviceName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Friendly device label."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked"],
+          "description": "Device trust state."
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last seen timestamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Registration timestamp."
+        }
+      },
+      "required": ["id", "uid", "deviceId", "platform", "deviceName", "status", "lastActiveAt", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Elevated operator allowlist document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin Firebase UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 320,
+          "description": "Verified admin email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "ConnectivityTestDoc": {
+      "title": "ConnectivityTestDoc",
+      "description": "Read-only client connectivity verification document.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Health check value."
+        }
+      }
+    },
+    "SearchHistoryItem": {
+      "title": "SearchHistoryItem",
+      "description": "Recorded Universal Search execution history item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "userId": { "type": "integer" },
+        "query": { "type": "string" },
+        "platforms": { "type": "array", "items": { "type": "string" } },
+        "resultCount": { "type": "integer" },
+        "summaryPreview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "userId", "query", "platforms", "resultCount", "createdAt"]
+    },
+    "DigitalTwinProfile": {
+      "title": "DigitalTwinProfile",
+      "description": "User-approved personal AI Digital Twin profile, working patterns, projects, and contextual learning",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "preferredCommunicationStyle": { "type": "string" },
+        "decisionStyle": { "type": "string" },
+        "workingHours": { "type": "string" },
+        "recurringRoutines": { "type": "array", "items": { "type": "string" } },
+        "longTermProjects": { "type": "array", "items": { "type": "string" } },
+        "goals": { "type": "array", "items": { "type": "string" } },
+        "frequentWorkflows": { "type": "array", "items": { "type": "string" } },
+        "approvedPreferences": { "type": "array", "items": { "type": "string" } },
+        "learningEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "preferredCommunicationStyle", "learningEnabled", "createdAt", "updatedAt"]
+    },
+    "ProjectMission": {
+      "title": "ProjectMission",
+      "description": "Autonomous project-scale Mission Control execution with milestones and QA artifacts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "objective": { "type": "string" },
+        "status": { "type": "string", "enum": ["planned", "running", "paused", "awaiting_approval", "completed", "failed", "cancelled"] },
+        "executionMode": { "type": "string", "enum": ["observe", "approval", "autonomous"] },
+        "progressPercent": { "type": "integer" },
+        "milestonesJson": { "type": "array" },
+        "artifactsJson": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "objective", "status", "executionMode", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "MeetingRecord": {
+      "title": "MeetingRecord",
+      "description": "Transcribed meeting notes, decisions, action items, and consent status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "consentConfirmed": { "type": "boolean" },
+        "transcriptText": { "type": "string" },
+        "summaryMarkdown": { "type": "string" },
+        "decisions": { "type": "array", "items": { "type": "string" } },
+        "actionItems": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "consentConfirmed", "transcriptText", "summaryMarkdown", "createdAt", "updatedAt"]
+    },
+    "FinanceEntry": {
+      "title": "FinanceEntry",
+      "description": "Personal expense, income, or recurring subscription ledger entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense", "subscription"] },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "entryDate": { "type": "string" },
+        "recurring": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "type", "category", "description", "amount", "currency", "entryDate", "createdAt", "updatedAt"]
+    },
+    "FinanceBudget": {
+      "title": "FinanceBudget",
+      "description": "Monthly spending cap and savings target per category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "category": { "type": "string" },
+        "monthlyLimit": { "type": "number" },
+        "currency": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "category", "monthlyLimit", "currency", "createdAt", "updatedAt"]
+    },
+    "TranslationRecord": {
+      "title": "TranslationRecord",
+      "description": "Universal Translator history item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "sourceLanguage": { "type": "string" },
+        "targetLanguage": { "type": "string" },
+        "sourceText": { "type": "string" },
+        "translatedText": { "type": "string" },
+        "mode": { "type": "string", "enum": ["text", "document", "voice"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "sourceLanguage", "targetLanguage", "sourceText", "translatedText", "mode", "createdAt"]
+    },
+    "LifeGoal": {
+      "title": "LifeGoal",
+      "description": "Personal Life Manager structured long-term goal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "category", "progressPercent", "status", "createdAt", "updatedAt"]
+    },
+    "HabitItem": {
+      "title": "HabitItem",
+      "description": "Personal recurring habit and streak tracker",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "cadence": { "type": "string", "enum": ["daily", "weekly"] },
+        "streakCount": { "type": "integer" },
+        "lastCompletedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "name", "cadence", "streakCount", "createdAt", "updatedAt"]
+    },
+    "CreativeAsset": {
+      "title": "CreativeAsset",
+      "description": "Creative Studio SVG logo/poster, slide deck, copywriting, or TTS asset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "uid": { "type": "string" },
+        "kind": { "type": "string", "enum": ["svg_design", "presentation", "copy", "voiceover"] },
+        "title": { "type": "string" },
+        "prompt": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "kind", "title", "prompt", "content", "createdAt"]
+    },
+    "MasterControlConfig": {
+      "title": "MasterControlConfig",
+      "description": "User-authoritative Master Control configuration across personalization, visual layout, 3D avatar, voice, intelligence, authority locks, and custom pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "version": { "type": "integer" },
+        "stateJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "version", "stateJson", "createdAt", "updatedAt"]
+    },
+    "MasterControlVersion": {
+      "title": "MasterControlVersion",
+      "description": "Versioned snapshot for Master Control rollback, undo, redo, and configuration audit history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "versionNumber": { "type": "integer" },
+        "summary": { "type": "string" },
+        "sourceCommand": { "type": "string" },
+        "author": { "type": "string", "enum": ["user_nl", "user_ui", "restore", "system"] },
+        "stateJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "versionNumber", "summary", "author", "stateJson", "createdAt"]
+    },
+    "CustomAgent": {
+      "title": "CustomAgent",
+      "description": "User-defined specialist AI agent registered through chat or Master Control UI.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "slug": { "type": "string" },
+        "name": { "type": "string" },
+        "codeName": { "type": "string" },
+        "role": { "type": "string" },
+        "description": { "type": "string" },
+        "systemInstructions": { "type": "string" },
+        "allowedTools": { "type": "array", "items": { "type": "string" } },
+        "permissionMode": { "type": "string", "enum": ["observe", "approval", "autonomous"] },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "slug", "name", "role", "permissionMode", "enabled", "createdAt", "updatedAt"]
+    },
+    "KnowledgeGraphRecord": {
+      "title": "KnowledgeGraphRecord",
+      "description": "User personal knowledge graph nodes and relationships.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "graphJson": { "type": "string" },
+        "nodeCount": { "type": "integer" },
+        "edgeCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "graphJson", "nodeCount", "edgeCount", "createdAt", "updatedAt"]
+    },
+    "VisualWorkflowRecord": {
+      "title": "VisualWorkflowRecord",
+      "description": "Node-based visual automation workflow definition and last run summary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "workflowJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "name", "enabled", "workflowJson", "createdAt", "updatedAt"]
+    },
+    "CommandHistoryEntry": {
+      "title": "CommandHistoryEntry",
+      "description": "Recorded user command and replayable execution metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "command": { "type": "string" },
+        "source": { "type": "string", "enum": ["dashboard", "chat", "voice", "master_control", "workflow", "replay"] },
+        "route": { "type": "string" },
+        "status": { "type": "string", "enum": ["success", "pending_approval", "failed"] },
+        "summary": { "type": "string" },
+        "latencyMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "command", "source", "route", "status", "summary", "latencyMs", "createdAt"]
+    },
+    "ChangeProposalRecord": {
+      "title": "ChangeProposalRecord",
+      "description": "Sandboxed Application Change Engine proposal, validation report, diff, and rollback state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "changeType": { "type": "string", "enum": ["component", "module", "navigation", "migration", "api_integration"] },
+        "status": { "type": "string", "enum": ["draft", "validated", "rejected", "approved_deployed", "rolled_back"] },
+        "proposalJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "title", "changeType", "status", "proposalJson", "createdAt", "updatedAt"]
+    },
+    "LearningTrackRecord": {
+      "title": "LearningTrackRecord",
+      "description": "Personal Learning Intelligence curriculum, flashcards, and quiz mastery state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "topic": { "type": "string" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "masteryPercent": { "type": "integer" },
+        "trackJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "topic", "level", "masteryPercent", "trackJson", "createdAt", "updatedAt"]
+    },
+    "DiagnosticReportRecord": {
+      "title": "DiagnosticReportRecord",
+      "description": "Self-Diagnostics health report and generated repair plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "overallStatus": { "type": "string", "enum": ["healthy", "degraded", "critical"] },
+        "healthScore": { "type": "integer" },
+        "reportJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "overallStatus", "healthScore", "reportJson", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and Memory Control Center preferences."
+    },
+    "/users/{userId}/agentConfigs/{agentSlug}": {
+      "schema": { "$ref": "#/entities/AgentConfig" },
+      "description": "Per-user specialist agent permission and instruction overrides."
+    },
+    "/users/{userId}/workspaceConnections/{service}": {
+      "schema": { "$ref": "#/entities/WorkspaceConnection" },
+      "description": "Per-user Google Workspace connection metadata."
+    },
+    "/users/{userId}/proactivePreferences/{prefId}": {
+      "schema": { "$ref": "#/entities/ProactivePreferences" },
+      "description": "Per-user proactive scheduler and quiet-hour settings."
+    },
+    "/users/{userId}/syncedUserState/{stateId}": {
+      "schema": { "$ref": "#/entities/SyncedUserState" },
+      "description": "Cross-device synced state document."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "User Memory Vault records with AES-256-GCM encryption and 768-dim vectors."
+    },
+    "/users/{userId}/conversationSummaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/ConversationSummary" },
+      "description": "Episodic conversation summaries."
+    },
+    "/users/{userId}/memoryTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/MemoryTask" },
+      "description": "User personal tasks and deadlines."
+    },
+    "/users/{userId}/memoryAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/MemoryAuditLog" },
+      "description": "Read-only Memory Vault audit trail (server-written)."
+    },
+    "/users/{userId}/orchestratorTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/OrchestratorTask" },
+      "description": "Multi-agent mission records."
+    },
+    "/users/{userId}/orchestratorTaskSteps/{stepId}": {
+      "schema": { "$ref": "#/entities/OrchestratorTaskStep" },
+      "description": "Specialist execution steps."
+    },
+    "/users/{userId}/toolExecutions/{executionId}": {
+      "schema": { "$ref": "#/entities/ToolExecution" },
+      "description": "Idempotent tool execution records."
+    },
+    "/users/{userId}/approvalRequests/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalRequest" },
+      "description": "Human-in-the-loop approval requests."
+    },
+    "/users/{userId}/executionLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ExecutionLog" },
+      "description": "Orchestrator execution audit logs."
+    },
+    "/users/{userId}/taskResults/{resultId}": {
+      "schema": { "$ref": "#/entities/TaskResult" },
+      "description": "Final verified executive artifacts."
+    },
+    "/users/{userId}/browserSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/BrowserSession" },
+      "description": "Browser inspection sessions."
+    },
+    "/users/{userId}/browserActionLogs/{logId}": {
+      "schema": { "$ref": "#/entities/BrowserActionLog" },
+      "description": "Browser action audit logs."
+    },
+    "/users/{userId}/browserMonitors/{monitorId}": {
+      "schema": { "$ref": "#/entities/BrowserMonitor" },
+      "description": "Scheduled public URL monitors."
+    },
+    "/users/{userId}/workspaceAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WorkspaceAuditLog" },
+      "description": "Workspace, proactive, and sync audit trail."
+    },
+    "/users/{userId}/backgroundJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/BackgroundJob" },
+      "description": "Persistent scheduled jobs."
+    },
+    "/users/{userId}/backgroundJobRuns/{runId}": {
+      "schema": { "$ref": "#/entities/BackgroundJobRun" },
+      "description": "Execution history of background jobs."
+    },
+    "/users/{userId}/smartReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/SmartReminder" },
+      "description": "Smart natural-language reminders."
+    },
+    "/users/{userId}/automationWorkflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/AutomationWorkflow" },
+      "description": "Automated event and schedule workflows."
+    },
+    "/users/{userId}/proactiveBriefings/{briefingId}": {
+      "schema": { "$ref": "#/entities/ProactiveBriefing" },
+      "description": "Generated morning, evening, and weekly executive briefings."
+    },
+    "/users/{userId}/pushDeviceTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/PushDeviceToken" },
+      "description": "Registered FCM Web/Android push tokens."
+    },
+    "/users/{userId}/userNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "In-app and push notification queue."
+    },
+    "/users/{userId}/knowledgeCollections/{collectionId}": {
+      "schema": { "$ref": "#/entities/KnowledgeCollection" },
+      "description": "Knowledge Vault folders and collections."
+    },
+    "/users/{userId}/knowledgeDocuments/{documentId}": {
+      "schema": { "$ref": "#/entities/KnowledgeDocument" },
+      "description": "Knowledge Vault ingested documents."
+    },
+    "/users/{userId}/knowledgeChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/KnowledgeChunk" },
+      "description": "Knowledge Vault indexed vector chunks."
+    },
+    "/users/{userId}/researchReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResearchReport" },
+      "description": "Deep Research Agent reports."
+    },
+    "/users/{userId}/datasetAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/DatasetAnalysis" },
+      "description": "Data Analysis Agent reports."
+    },
+    "/users/{userId}/userDevices/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserDevice" },
+      "description": "Registered Web, Android, and Desktop companion devices."
+    },
+    "/users/{userId}/searchHistory/{searchId}": {
+      "schema": { "$ref": "#/entities/SearchHistoryItem" },
+      "description": "Owner-scoped Universal Search queries and platform metadata."
+    },
+    "/users/{userId}/digitalTwin/{twinId}": {
+      "schema": { "$ref": "#/entities/DigitalTwinProfile" },
+      "description": "User-approved AI Digital Twin preferences and contextual working profile."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": { "$ref": "#/entities/ProjectMission" },
+      "description": "Project-scale autonomous Mission Control plans, milestones, and deliverables."
+    },
+    "/users/{userId}/meetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/MeetingRecord" },
+      "description": "Meeting transcripts, summaries, decisions, and action items."
+    },
+    "/users/{userId}/financeEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/FinanceEntry" },
+      "description": "Personal income, expense, and subscription ledger entries."
+    },
+    "/users/{userId}/financeBudgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/FinanceBudget" },
+      "description": "Category monthly spending budgets."
+    },
+    "/users/{userId}/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/TranslationRecord" },
+      "description": "Universal Translator persistent history."
+    },
+    "/users/{userId}/lifeGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/LifeGoal" },
+      "description": "Personal Life Manager goals and progress."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/HabitItem" },
+      "description": "Recurring habits and streak metrics."
+    },
+    "/users/{userId}/creativeAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/CreativeAsset" },
+      "description": "Saved Creative Studio SVG logos, posters, decks, and copy assets."
+    },
+    "/users/{userId}/masterControlConfig/{configId}": {
+      "schema": { "$ref": "#/entities/MasterControlConfig" },
+      "description": "User Master Control authoritative configuration state."
+    },
+    "/users/{userId}/masterControlVersions/{versionId}": {
+      "schema": { "$ref": "#/entities/MasterControlVersion" },
+      "description": "Versioned configuration snapshots for undo/restore."
+    },
+    "/users/{userId}/customAgents/{agentSlug}": {
+      "schema": { "$ref": "#/entities/CustomAgent" },
+      "description": "User-created custom specialist AI agents."
+    },
+    "/users/{userId}/knowledgeGraph/{graphId}": {
+      "schema": { "$ref": "#/entities/KnowledgeGraphRecord" },
+      "description": "Personal Knowledge Graph nodes and relationships."
+    },
+    "/users/{userId}/visualWorkflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/VisualWorkflowRecord" },
+      "description": "Visual Workflow Designer graphs and execution logs."
+    },
+    "/users/{userId}/commandHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/CommandHistoryEntry" },
+      "description": "Command History and 1-Click Replay audit entries."
+    },
+    "/users/{userId}/changeProposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/ChangeProposalRecord" },
+      "description": "Sandboxed Application Change Engine proposals and backups."
+    },
+    "/users/{userId}/learningTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/LearningTrackRecord" },
+      "description": "Personal Learning Intelligence curricula and quiz mastery."
+    },
+    "/users/{userId}/diagnosticReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DiagnosticReportRecord" },
+      "description": "Self-Diagnostics audit runs and generated repair plans."
+    },
+    "/agents/{agentSlug}": {
+      "schema": { "$ref": "#/entities/AgentDefinition" },
+      "description": "Global read-only catalog of specialist agents."
+    },
+    "/tools/{toolName}": {
+      "schema": { "$ref": "#/entities/ToolDefinition" },
+      "description": "Global read-only catalog of registered tools."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed administrator role records."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectivityTestDoc" },
+      "description": "Boot-time Firestore connection verification endpoint."
+    }
+  }
+}

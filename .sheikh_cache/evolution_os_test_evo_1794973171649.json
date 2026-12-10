@@ -1,0 +1,78 @@
+{
+  "files": [
+    {
+      "id": "wf_file_bd857254",
+      "name": "approval_gated_research_brief_output.md",
+      "folder": "Workflows",
+      "mimeType": "text/markdown",
+      "sizeBytes": 52,
+      "source": "workspace",
+      "summary": "# Approval-Gated Research Brief\n\nQ4 security posture",
+      "tags": [
+        "workflow",
+        "automated"
+      ],
+      "createdAt": "2026-11-18T03:39:32.118Z",
+      "updatedAt": "2026-11-18T03:39:32.118Z",
+      "downloadUrl": "/api/evolution/files/wf_file_bd857254/download",
+      "contentPreview": "# Approval-Gated Research Brief\n\nQ4 security posture"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf_executive_briefing",
+      "name": "Executive Morning Research & Briefing",
+      "description": "Triggers a Gemini synthesis pass over priorities, verifies approval gates, and dispatches a structured summary notification.",
+      "enabled": true,
+      "nodes": [
+        {
+          "id": "n_trigger",
+          "type": "trigger",
+          "label": "Manual / Daily Trigger",
+          "x": 40,
+          "y": 110,
+          "config": {
+            "schedule": "08:00 daily"
+          }
+        },
+        {
+          "id": "n_reason",
+          "type": "ai_reason",
+          "label": "Synthesize Priorities",
+          "x": 260,
+          "y": 110,
+          "config": {
+            "prompt": "Summarize key priorities, open deadlines, and recommended first focus block in 3 concise bullets."
+          }
+        },
+        {
+          "id": "n_notify",
+          "type": "notify",
+          "label": "Dispatch OS Briefing",
+          "x": 490,
+          "y": 110,
+          "config": {
+            "channel": "Universal Notification Centre"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_1",
+          "from": "n_trigger",
+          "to": "n_reason",
+          "label": "start"
+        },
+        {
+          "id": "e_2",
+          "from": "n_reason",
+          "to": "n_notify",
+          "label": "summary"
+        }
+      ],
+      "createdAt": "2026-11-18T03:39:32.115Z",
+      "updatedAt": "2026-11-18T03:39:32.115Z"
+    }
+  ],
+  "commandHistory": []
+}

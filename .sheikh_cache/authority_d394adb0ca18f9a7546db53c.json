@@ -1,0 +1,75 @@
+{
+  "ownerEmail": null,
+  "passcodeRecord": null,
+  "tokenEpoch": 1,
+  "isLocked": false,
+  "emergencyStopped": false,
+  "lastRestartAt": null,
+  "currentVersion": "4.2.0",
+  "availableVersion": "4.2.0",
+  "updatePolicy": "manual_approval",
+  "permissions": {
+    "aiBehavior": true,
+    "voiceControl": true,
+    "cameraAccess": true,
+    "microphoneAccess": true,
+    "phoneCompanion": true,
+    "memoryWrite": true,
+    "automations": true,
+    "notifications": true,
+    "voiceNotifications": true,
+    "phoneCallingEnabled": false,
+    "selfImprovementAnalysis": true,
+    "softwareUpdatesEnabled": true
+  },
+  "auditLedger": [
+    {
+      "id": "aud_6f03ac1e38",
+      "timestamp": "2026-11-22T03:25:47.679Z",
+      "kind": "permission",
+      "title": "Owner Permissions Updated",
+      "detail": "automations: false -> true",
+      "target": "permissions_matrix",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true
+    },
+    {
+      "id": "aud_1f590a1ad6",
+      "timestamp": "2026-11-22T03:25:47.667Z",
+      "kind": "permission",
+      "title": "Owner Permissions Updated",
+      "detail": "automations: true -> false",
+      "target": "permissions_matrix",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true
+    },
+    {
+      "id": "aud_4601c40620",
+      "timestamp": "2026-11-22T03:25:46.889Z",
+      "kind": "command",
+      "title": "Background Task Created: Audit System Telemetry",
+      "detail": "Type: monitor, interval: 15m, max runs: 3.",
+      "target": "background_continuity",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": true,
+      "relatedId": "ctask_925a9e7c"
+    },
+    {
+      "id": "aud_init_1795317946867",
+      "timestamp": "2026-11-22T03:25:46.867Z",
+      "kind": "system",
+      "title": "Master Authority Enclave Initialized",
+      "detail": "Owner sovereignty, permission boundaries, and update rollback guardrails active.",
+      "target": "master_authority",
+      "outcome": "completed",
+      "sourceType": "direct_owner_command",
+      "reversible": false
+    }
+  ],
+  "updateProposals": [],
+  "updateHistory": [],
+  "suggestions": []
+}

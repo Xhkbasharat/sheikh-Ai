@@ -1,0 +1,30 @@
+[
+  {
+    "id": "vprof_owner_primary",
+    "name": "Owner Executive (Primary)",
+    "role": "owner",
+    "preferredVoice": "Charon",
+    "preferredLanguage": "en",
+    "speechRate": 1,
+    "calibrationPhrase": "SHEIKH AI, authenticate primary executive bridge.",
+    "baselinePitchHz": null,
+    "baselineRms": null,
+    "calibratedAt": null,
+    "active": true,
+    "updatedAt": "2026-11-22T03:30:14.314Z"
+  },
+  {
+    "id": "vprof_tactical_brief",
+    "name": "Tactical Brief Mode",
+    "role": "owner",
+    "preferredVoice": "Fenrir",
+    "preferredLanguage": "en",
+    "speechRate": 1.15,
+    "calibrationPhrase": "Switch to tactical mission telemetry.",
+    "baselinePitchHz": null,
+    "baselineRms": null,
+    "calibratedAt": null,
+    "active": false,
+    "updatedAt": "2026-11-22T03:30:14.314Z"
+  }
+]
