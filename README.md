@@ -1,4 +1,4 @@
-# 🌌 SHEIKH AI
+#                    SHEIKH AI
 ### ⚡ THE FUTURE OF PERSONAL ARTIFICIAL INTELLIGENCE
 
 <p align="center">
